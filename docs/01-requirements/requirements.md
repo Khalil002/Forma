@@ -5,13 +5,6 @@
 | Status | Draft for review |
 | Owner | Khalil |
 | Date | 2026-12-16 |
-| Supersedes | v0.1 (reviewed by senior PM, 7.5/10) |
-
-**Change log v0.1 → v0.2:** defined the workout domain and glossary; added business rules for programs, logging,
-PRs, ownership and sync; replaced last-write-wins with version-based conflict rules; split the MVP into
-incremental releases; MoSCoW priorities and consistent IDs; measurable NFRs with verification methods;
-acceptance criteria for critical stories; separated stakeholders from actors and product requirements from
-technical decisions; added risks and a traceability matrix.
 
 ---
 
@@ -44,8 +37,6 @@ and the web.
 | R4 | Trainers and admin | Trainer applications, admin approval, trainer–trainee link, sending programs, viewing trainee logs, admin-published programs |
 | R5 | Social | Follows, public/private profiles, follow requests |
 | R6 | Business | Subscriptions, Google and Apple sign-in, iOS, more languages, automatic progression |
-
-*R1 scope decided by Khalil on 2026-12-16: vertical slice + rest timer + PRs.*
 
 **Out of scope:** nutrition, wearables, chat and messaging, in-app payments before R6.
 
@@ -416,7 +407,7 @@ Further stories, criteria to be written in Phase 2:
 ### 8.2 Assumptions
 
 - **A1** — Users sign in online at least once before using the app offline.
-- **A2** — Conflicts *will* happen, because programs can be edited on both web and mobile, so they need explicit rules (§5 SYNC). *(Replaces v0.1's "conflicts are rare".)*
+- **A2** — Conflicts *will* happen, because programs can be edited on both web and mobile, so they need explicit rules (§5 SYNC).
 - **A3** — Live workout logging happens only on Android, so the web app needs no offline mode.
 - **A4** — Early usage is tens to hundreds of users, so a single database instance is enough.
 - **A5** — Paid features are undefined; R1–R5 are free.
@@ -460,4 +451,4 @@ Tests are named **TC-<requirement ID>-n** and defined in Phase 8. Each row must 
 
 ## 10. Open questions
 
-- **Q4** — Which features go in the paid tier (R6)? Deferred by Khalil; candidates: unlimited programs, advanced analytics, trainer seats.
+- **Q4** — Which features go in the paid tier (R6)? Deferred; candidates: unlimited programs, advanced analytics, trainer seats.
