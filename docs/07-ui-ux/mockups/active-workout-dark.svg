@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 800" width="360" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">Mockup: active workout, dark theme</title>
+  <desc id="desc">High-fidelity active workout screen in the dark theme with done sets, PR badge, unilateral exercise and docked rest timer.</desc>
+  <style>text { font-family: Inter, Roboto, 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: tabular-nums; }</style>
+  <rect x="0" y="0" width="360" height="800" fill="#0E1116"/>
+  <text x="16" y="17" font-size="12" font-weight="600" fill="#E8ECF1">9:41</text>
+  <rect x="308" y="8" width="14" height="9" rx="1" fill="#A4AEBB" stroke="none"/>
+  <rect x="328" y="7" width="18" height="10" rx="2" fill="none" stroke="#A4AEBB" stroke-width="1"/>
+  <rect x="330" y="9" width="11" height="6" rx="1" fill="#A4AEBB" stroke="none"/>
+  <path d="M18 49L24 55L30 49" fill="none" stroke="#E8ECF1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="52" y="49" font-size="18" font-weight="700" fill="#E8ECF1">Push A</text>
+  <text x="52" y="68" font-size="12" font-weight="500" fill="#A4AEBB">42:15 · Week 2</text>
+  <circle cx="208" cy="53" r="7.5" fill="none" stroke="#E8ECF1" stroke-width="2"/>
+  <path d="M208 53V49M206 43H210" fill="none" stroke="#E8ECF1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="244" cy="46" r="1.8" fill="#E8ECF1" stroke="none" stroke-width="1"/>
+  <circle cx="244" cy="52" r="1.8" fill="#E8ECF1" stroke="none" stroke-width="1"/>
+  <circle cx="244" cy="58" r="1.8" fill="#E8ECF1" stroke="none" stroke-width="1"/>
+  <rect x="268" y="34" width="80" height="40" rx="20" fill="#5FD4C2" stroke="none"/>
+  <text x="308" y="59" font-size="14" font-weight="700" fill="#00332C" text-anchor="middle">Finish</text>
+  <line x1="0" y1="82" x2="360" y2="82" stroke="#2D343F" stroke-width="1"/>
+  <rect x="8" y="92" width="344" height="364" rx="16" fill="#161A21" stroke="#2D343F" stroke-width="1"/>
+  <text x="20" y="120" font-size="17" font-weight="700" fill="#E8ECF1">Bench press</text>
+  <text x="20" y="139" font-size="12" font-weight="500" fill="#A4AEBB">Target 4 × 6–8 · Rest 2:00</text>
+  <circle cx="330" cy="108" r="1.8" fill="#A4AEBB" stroke="none" stroke-width="1"/>
+  <circle cx="330" cy="114" r="1.8" fill="#A4AEBB" stroke="none" stroke-width="1"/>
+  <circle cx="330" cy="120" r="1.8" fill="#A4AEBB" stroke="none" stroke-width="1"/>
+  <rect x="16" y="150" width="328" height="46" rx="10" fill="#222832" stroke="none"/>
+  <g transform="translate(24 162) scale(0.85)">
+  <path d="M6 4H15L19 8V20H6Z M9 12H16M9 16H14" fill="none" stroke="#A4AEBB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="52" y="169" font-size="12" font-weight="500" fill="#E8ECF1">Bench 2, grip on rings</text>
+  <text x="52" y="187" font-size="12" fill="#A4AEBB">Program: Pause 1 s on the chest</text>
+  <text x="34" y="217" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">SET</text>
+  <text x="62" y="217" font-size="10" font-weight="700" fill="#A4AEBB">PREVIOUS</text>
+  <text x="177" y="217" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">KG</text>
+  <text x="247" y="217" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">REPS</text>
+  <g transform="translate(310 204) scale(0.75)">
+  <path d="M5 12L10 17L19 7" fill="none" stroke="#A4AEBB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="12" y="222" width="336" height="48" rx="10" fill="#143A34" stroke="none"/>
+  <rect x="20" y="232" width="28" height="28" rx="8" fill="#222832" stroke="none"/>
+  <text x="34" y="251" font-size="13" font-weight="700" fill="#F0B65A" text-anchor="middle">W</text>
+  <text x="62" y="251" font-size="13" font-weight="500" fill="#A4AEBB">40 × 10</text>
+  <text x="177.0" y="252" font-size="16" font-weight="700" fill="#E8ECF1" text-anchor="middle">40</text>
+  <text x="247.0" y="252" font-size="16" font-weight="700" fill="#E8ECF1" text-anchor="middle">10</text>
+  <rect x="298" y="226" width="40" height="40" rx="10" fill="#5FD4C2" stroke="none"/>
+  <path d="M311 246L316 251L325 241" fill="none" stroke="#00332C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="12" y="270" width="336" height="48" rx="10" fill="#143A34" stroke="none"/>
+  <rect x="20" y="280" width="28" height="28" rx="8" fill="#222832" stroke="none"/>
+  <text x="34" y="299" font-size="13" font-weight="700" fill="#E8ECF1" text-anchor="middle">1</text>
+  <text x="62" y="299" font-size="13" font-weight="500" fill="#A4AEBB">80 × 8</text>
+  <text x="177.0" y="300" font-size="16" font-weight="700" fill="#E8ECF1" text-anchor="middle">82.5</text>
+  <text x="247.0" y="300" font-size="16" font-weight="700" fill="#E8ECF1" text-anchor="middle">8</text>
+  <rect x="298" y="274" width="40" height="40" rx="10" fill="#5FD4C2" stroke="none"/>
+  <path d="M311 294L316 299L325 289" fill="none" stroke="#00332C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="98" y="301" width="42" height="20" rx="10" fill="#4A3200" stroke="none"/>
+  <g transform="translate(103 304) scale(0.58)">
+  <path d="M7 4H17V10A5 5 0 0 1 7 10ZM7 6H4V8A3 3 0 0 0 7 11M17 6H20V8A3 3 0 0 1 17 11M12 15V19M8 20H16" fill="none" stroke="#FFD88A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="119" y="315" font-size="11" font-weight="700" fill="#FFD88A">PR</text>
+  <rect x="20" y="328" width="28" height="28" rx="8" fill="#222832" stroke="none"/>
+  <text x="34" y="347" font-size="13" font-weight="700" fill="#E8ECF1" text-anchor="middle">2</text>
+  <text x="62" y="347" font-size="13" font-weight="500" fill="#A4AEBB">80 × 7</text>
+  <rect x="146" y="324" width="62" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="177.0" y="348" font-size="16" font-weight="500" fill="#E8ECF1" text-anchor="middle">82.5</text>
+  <rect x="216" y="324" width="62" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="247.0" y="348" font-size="16" font-weight="500" fill="#E8ECF1" text-anchor="middle">6</text>
+  <rect x="299" y="323" width="38" height="38" rx="10" fill="none" stroke="#7A8494" stroke-width="2"/>
+  <rect x="20" y="376" width="28" height="28" rx="8" fill="#222832" stroke="none"/>
+  <text x="34" y="395" font-size="13" font-weight="700" fill="#E8ECF1" text-anchor="middle">3</text>
+  <text x="62" y="395" font-size="13" font-weight="500" fill="#A4AEBB">80 × 6</text>
+  <rect x="146" y="372" width="62" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="177.0" y="396" font-size="16" font-weight="500" fill="#E8ECF1" text-anchor="middle">82.5</text>
+  <rect x="216" y="372" width="62" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="247.0" y="396" font-size="16" font-weight="500" fill="#E8ECF1" text-anchor="middle">6</text>
+  <rect x="299" y="371" width="38" height="38" rx="10" fill="none" stroke="#7A8494" stroke-width="2"/>
+  <path d="M32 425V439M25 432H39" fill="none" stroke="#5FD4C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="50" y="437" font-size="14" font-weight="600" fill="#5FD4C2">Add set</text>
+  <rect x="8" y="466" width="344" height="192" rx="16" fill="#161A21" stroke="#2D343F" stroke-width="1"/>
+  <text x="20" y="494" font-size="17" font-weight="700" fill="#E8ECF1">Bulgarian split squat</text>
+  <rect x="222" y="480" width="40" height="20" rx="10" fill="#222832" stroke="none"/>
+  <text x="242" y="494" font-size="11" font-weight="700" fill="#E8ECF1" text-anchor="middle">L / R</text>
+  <text x="20" y="513" font-size="12" font-weight="500" fill="#A4AEBB">Target 3 × 10 per side · Rest 1:30</text>
+  <circle cx="330" cy="484" r="1.8" fill="#A4AEBB" stroke="none" stroke-width="1"/>
+  <circle cx="330" cy="490" r="1.8" fill="#A4AEBB" stroke="none" stroke-width="1"/>
+  <circle cx="330" cy="496" r="1.8" fill="#A4AEBB" stroke="none" stroke-width="1"/>
+  <text x="34" y="537" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">SET</text>
+  <text x="62" y="537" font-size="10" font-weight="700" fill="#A4AEBB">PREVIOUS</text>
+  <text x="170" y="537" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">KG</text>
+  <text x="223" y="537" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">L</text>
+  <text x="271" y="537" font-size="10" font-weight="700" fill="#A4AEBB" text-anchor="middle">R</text>
+  <g transform="translate(310 524) scale(0.75)">
+  <path d="M5 12L10 17L19 7" fill="none" stroke="#A4AEBB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="20" y="552" width="28" height="28" rx="8" fill="#222832" stroke="none"/>
+  <text x="34" y="571" font-size="13" font-weight="700" fill="#E8ECF1" text-anchor="middle">1</text>
+  <text x="62" y="571" font-size="13" font-weight="500" fill="#A4AEBB">12 · 10/10</text>
+  <rect x="146" y="548" width="48" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="170.0" y="572" font-size="16" font-weight="500" fill="#E8ECF1" text-anchor="middle">12</text>
+  <rect x="200" y="548" width="46" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="223.0" y="572" font-size="16" font-weight="500" fill="#E8ECF1" text-anchor="middle">10</text>
+  <rect x="248" y="548" width="46" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="271.0" y="572" font-size="16" font-weight="500" fill="#A4AEBB" text-anchor="middle" font-style="italic">10</text>
+  <rect x="299" y="547" width="38" height="38" rx="10" fill="none" stroke="#7A8494" stroke-width="2"/>
+  <rect x="20" y="600" width="28" height="28" rx="8" fill="#222832" stroke="none"/>
+  <text x="34" y="619" font-size="13" font-weight="700" fill="#E8ECF1" text-anchor="middle">2</text>
+  <text x="62" y="619" font-size="13" font-weight="500" fill="#A4AEBB">12 · 10/9</text>
+  <rect x="146" y="596" width="48" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="170.0" y="620" font-size="16" font-weight="500" fill="#A4AEBB" text-anchor="middle">12</text>
+  <rect x="200" y="596" width="46" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="223.0" y="620" font-size="16" font-weight="500" fill="#A4AEBB" text-anchor="middle">L</text>
+  <rect x="248" y="596" width="46" height="36" rx="8" fill="#161A21" stroke="#7A8494" stroke-width="1"/>
+  <text x="271.0" y="620" font-size="16" font-weight="500" fill="#A4AEBB" text-anchor="middle">R</text>
+  <rect x="299" y="595" width="38" height="38" rx="10" fill="none" stroke="#7A8494" stroke-width="2"/>
+  <rect x="16" y="668" width="328" height="44" rx="22" fill="none" stroke="#7A8494" stroke-width="1"/>
+  <path d="M128 683V697M121 690H135" fill="none" stroke="#5FD4C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="146" y="695" font-size="14" font-weight="600" fill="#5FD4C2">Add exercise</text>
+  <rect x="0" y="720" width="360" height="80" fill="#161A21" stroke="none"/>
+  <rect x="0" y="720" width="360" height="4" fill="#222832" stroke="none"/>
+  <rect x="0" y="720" width="214" height="4" fill="#5FD4C2" stroke="none"/>
+  <circle cx="28" cy="759" r="7.5" fill="none" stroke="#5FD4C2" stroke-width="2"/>
+  <path d="M28 759V755M26 749H30" fill="none" stroke="#5FD4C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="765" font-size="24" font-weight="700" fill="#E8ECF1">1:24</text>
+  <text x="108" y="765" font-size="13" font-weight="500" fill="#A4AEBB">rest</text>
+  <rect x="160" y="740" width="56" height="44" rx="22" fill="#222832" stroke="none"/>
+  <text x="188" y="767" font-size="14" font-weight="700" fill="#E8ECF1" text-anchor="middle">−15</text>
+  <rect x="224" y="740" width="56" height="44" rx="22" fill="#222832" stroke="none"/>
+  <text x="252" y="767" font-size="14" font-weight="700" fill="#E8ECF1" text-anchor="middle">+15</text>
+  <text x="318" y="767" font-size="14" font-weight="700" fill="#5FD4C2" text-anchor="middle">Skip</text>
+</svg>

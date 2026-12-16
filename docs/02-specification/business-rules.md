@@ -40,7 +40,8 @@ automated test (NFR-13).
 - **BR-EX-04** — During a workout, an exercise shows the user's personal exercise note followed by the program note
   of its planned exercise, if any. Either can be empty. *Applies to:* EXER-05, PROG-04 · UC-08, UC-12
 - **BR-EX-05 (new)** — A custom exercise name is 1 to 80 characters and unique (case-insensitive) among the user's
-  active custom exercises. It may match a built-in exercise's name. *Applies to:* EXER-04 · UC-07
+  active custom exercises. It may match a built-in exercise's name. If two offline devices create the same name,
+  the one that reaches the server later is renamed "Name (2)". *Applies to:* EXER-04 · UC-07
 
 ## Programs (PROG)
 
@@ -83,7 +84,8 @@ automated test (NFR-13).
 - **BR-LOG-06** — Unilateral auto-fill: when both side fields of a set are empty and the user enters one, the other
   gets the same value. The user can overwrite it. *Applies to:* LOG-05 · UC-14
 - **BR-LOG-07** — Value rules (stored units): reps are whole numbers 1 to 999 for a done set; weight is −500 to
-  1000 kg in steps of 0.25 kg (0.5 lb when displayed in lb), negative only for bodyweight + reps (assisted);
+  1000 kg, stored to the gram, and must lie on the 0.25 kg grid or the 0.5 lb grid (so a value entered in lb
+  shows back exactly as entered), negative only for bodyweight + reps (assisted);
   duration is 1 s to 24 h; distance is 1 m to 1000 km; RPE is 1 to 10 in steps of 0.5. Values required by the
   tracking type must be present to mark a set done. *(refined: ranges and steps)* *Applies to:* LOG-04 · UC-14
 - **BR-LOG-08 (new)** — When a workout is finished, sets that are not done are removed. Exercises left with no sets
@@ -167,8 +169,9 @@ automated test (NFR-13).
 - **BR-SYNC-03** — Conflicting changes:
   - Programs: the server keeps its version; the device's out-of-date version is saved as a new program named
     "<name> (conflict copy)".
-  - Workouts and body entries: the version that reaches the server last wins; the losing version is kept in a
-    server-side sync log for recovery (not shown in the app in R1).
+  - All other sync units (workouts, body entries, custom exercises, personal notes, preferences, training state,
+    skipped entries): the version that reaches the server last wins; the losing version is kept in a server-side
+    sync log for recovery (not shown in the app in R1).
 - **BR-SYNC-04** — Edit vs delete: the edit wins and the record is restored.
 - **BR-SYNC-05** — Deletions are kept as deletion markers until every device of the user has synced them, and at
   least 90 days. *(refined)*
@@ -180,6 +183,8 @@ automated test (NFR-13).
   is finished, every 15 minutes while the app is open, and on demand.
 - **BR-SYNC-09 (new)** — Unit of versioning: a program together with its weeks, program workouts, planned exercises
   and planned sets is one unit; so is a workout with its exercises and sets. Each custom exercise, personal note,
-  preference set and body entry is its own unit. An in-progress workout is not uploaded until it is finished.
+  preference set, skipped entry and body entry is its own unit, and the user's training state (active program and
+  the position in each program) is one unit, separate from the programs so that finishing a workout never
+  conflicts with editing the program. An in-progress workout is not uploaded until it is finished.
 
 *Applies to:* SYNC-01..04 · UC-22

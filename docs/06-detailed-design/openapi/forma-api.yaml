@@ -1,0 +1,3082 @@
+openapi: 3.1.0
+info:
+  title: Forma API
+  version: 1.0.0
+  summary: HTTP API of Forma, an offline-first workout logging app.
+  description: |
+    REST-style API used by the Forma Android app (R1) and web app (R3).
+
+    * Base path `/api/v1`. JSON bodies, camelCase properties, `lower_snake_case` enum values.
+    * Quantities are canonical: kilograms (at most 3 decimals), seconds, metres (BR-OWN-04).
+    * Errors are RFC 9457 problem details (`application/problem+json`) with a stable `code`.
+    * Android uses only the operations without `x-release: R3`; all training data reaches the app through
+      `/sync/push` and `/sync/pull`.
+    * Clients must ignore unknown response properties and unknown enum values.
+  license:
+    name: Proprietary
+    url: https://example.com/forma/license
+  contact:
+    name: Forma
+    url: https://example.com/forma
+servers:
+  - url: https://api.{domain}/api/v1
+    description: Production
+    variables:
+      domain:
+        default: forma.invalid
+        description: Product domain (configured at deployment)
+tags:
+  - name: auth
+    description: Registration, email verification, sign-in, token refresh, password reset (identity module).
+  - name: me
+    description: The signed-in user, sessions and preferences (identity and account modules).
+  - name: catalog
+    description: Built-in exercise library change feed (catalog module).
+  - name: sync
+    description: Offline-first synchronization of sync units (sync module).
+  - name: operations
+    description: Health and metadata for monitors and clients.
+  - name: exercises
+    description: Exercise search, custom exercises, personal notes and records (R3, web).
+  - name: programs
+    description: Program aggregates and training state (R3, web).
+  - name: history
+    description: Finished workouts, skipped entries and records summary (R3, web).
+security:
+  - bearerAuth: []
+paths:
+  /auth/registrations:
+    post:
+      tags: [auth]
+      operationId: registerAccount
+      summary: Create an unverified account and send the verification email
+      description: UC-01 · BR-ACC-01, 02, 07. Returns a one-time registration ticket that the app exchanges for a session once the email is verified.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/AppVersion'
+        - $ref: '#/components/parameters/Platform'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+            examples:
+              register:
+                value:
+                  email: lifter@example.com
+                  password: correct-horse-battery
+                  weightUnit: kg
+                  lengthUnit: cm
+                  language: es
+                  device:
+                    deviceId: 0193b4a2-1111-7aaa-8bbb-0123456789ab
+                    deviceName: Pixel 9
+                    platform: android
+      responses:
+        '202':
+          description: Account created, verification email queued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationAccepted'
+              examples:
+                accepted:
+                  value:
+                    registrationId: 0193b4a2-2222-7aaa-8bbb-0123456789ab
+                    registrationTicket: 3q2-7wEAAAAFakeTicketValueForDocs0000000000
+                    ticketExpiresAt: '2026-12-17T18:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/registrations/{registrationId}/session:
+    post:
+      tags: [auth]
+      operationId: exchangeRegistrationTicket
+      summary: Exchange the registration ticket for the first session
+      description: UC-01 step 8. Answers `403 email_not_verified` until the email is verified; the ticket is not consumed then.
+      security: []
+      parameters:
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+        - $ref: '#/components/parameters/AppVersion'
+        - $ref: '#/components/parameters/Platform'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketExchangeRequest'
+      responses:
+        '201':
+          description: Session created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/email-verifications:
+    post:
+      tags: [auth]
+      operationId: verifyEmail
+      summary: Consume an email verification token
+      description: BR-ACC-07. Used for registration and for email changes (ACC-11).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+      responses:
+        '204':
+          description: Email verified.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/email-verifications/resend:
+    post:
+      tags: [auth]
+      operationId: resendVerificationEmail
+      summary: Send a new verification link
+      description: At most once per minute per account (BR-ACC-07). Always `202`, whether or not the email exists or is already verified.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Accepted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/sessions:
+    post:
+      tags: [auth]
+      operationId: signIn
+      summary: Sign in with email and password
+      description: UC-02 · BR-ACC-03, 04. Lockout after 10 failures in 15 minutes answers `429 sign_in_locked`.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AppVersion'
+        - $ref: '#/components/parameters/Platform'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInRequest'
+            examples:
+              signIn:
+                value:
+                  email: lifter@example.com
+                  password: correct-horse-battery
+                  device:
+                    deviceId: 0193b4a2-1111-7aaa-8bbb-0123456789ab
+                    deviceName: Pixel 9
+                    platform: android
+      responses:
+        '200':
+          description: Signed in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionTokens'
+              examples:
+                tokens:
+                  $ref: '#/components/examples/SessionTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/sessions/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshSession
+      summary: Rotate the refresh token and get a new access token
+      description: BR-ACC-03. The presented token is marked used; reusing it outside a 60-second grace revokes the session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New token pair.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionTokens'
+              examples:
+                tokens:
+                  $ref: '#/components/examples/SessionTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/sessions/current:
+    delete:
+      tags: [auth]
+      operationId: signOut
+      summary: Revoke the current session
+      description: UC-04.
+      responses:
+        '204':
+          description: Session revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/password-resets:
+    post:
+      tags: [auth]
+      operationId: requestPasswordReset
+      summary: Request a password reset link
+      description: UC-03 · BR-ACC-05. Same response for every email.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Accepted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/password-resets/confirm:
+    post:
+      tags: [auth]
+      operationId: confirmPasswordReset
+      summary: Set a new password with a reset token
+      description: BR-ACC-01, 05. Revokes every session of the account.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+      responses:
+        '204':
+          description: Password changed.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /me:
+    get:
+      tags: [me]
+      operationId: getMe
+      summary: Get the signed-in user
+      responses:
+        '200':
+          description: Current user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [me]
+      operationId: updateMe
+      summary: Change the display name
+      description: PROG-15 · BR-PUB-03.
+      x-release: R3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMeRequest'
+      responses:
+        '200':
+          description: Updated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+    delete:
+      tags: [me]
+      operationId: deleteAccount
+      summary: Delete the account and all its data
+      description: ACC-08 · BR-OWN-05. Requires the password.
+      x-release: R3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordConfirmation'
+      responses:
+        '204':
+          description: Account deleted, sessions revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /me/email-change:
+    post:
+      tags: [me]
+      operationId: startEmailChange
+      summary: Start an email change
+      description: ACC-11 · BR-ACC-07. A verification link is sent to the new address; the old one keeps working until then.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailChangeRequest'
+      responses:
+        '202':
+          description: Verification sent to the new address.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /me/sessions:
+    get:
+      tags: [me]
+      operationId: listSessions
+      summary: List active sessions and devices
+      responses:
+        '200':
+          description: Active sessions.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SessionInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /me/sessions/{sessionId}:
+    delete:
+      tags: [me]
+      operationId: revokeSession
+      summary: Revoke one session (sign out another device)
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: Revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/preferences:
+    get:
+      tags: [me]
+      operationId: getPreferences
+      summary: Get preferences
+      x-release: R3
+      responses:
+        '200':
+          description: Preferences unit.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferencesSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [me]
+      operationId: replacePreferences
+      summary: Replace preferences
+      description: Last-arriving wins (same policy as sync). `If-Match` required, or `If-None-Match` `*` to create.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferencesSnapshot'
+      responses:
+        '200':
+          description: Stored.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferencesSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/exports:
+    post:
+      tags: [me]
+      operationId: startExport
+      summary: Start a data export
+      description: ACC-09 · BR-OWN-06. One JSON file with all data plus a CSV of all workout sets.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Export queued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /me/exports/{exportId}:
+    get:
+      tags: [me]
+      operationId: getExport
+      summary: Export status and download links
+      x-release: R3
+      parameters:
+        - name: exportId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: Export job.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /catalog/exercises/changes:
+    get:
+      tags: [catalog]
+      operationId: getCatalogChanges
+      summary: Change feed of built-in exercises
+      description: |
+        EXER-01..03. Initial download with `after=0`, then incremental updates. Public and cacheable; supports
+        `If-None-Match`. Archived exercises are included with `archived: true` (BR-OWN-03).
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/After'
+        - $ref: '#/components/parameters/FeedLimit'
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Page of changed built-in exercises.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=300
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogChangesPage'
+              examples:
+                page:
+                  value:
+                    items:
+                      - id: 0193a000-0000-7000-8000-000000000101
+                        seq: 101
+                        name:
+                          en: Barbell Bench Press
+                          es: Press de banca con barra
+                        description:
+                          en: Lie on a flat bench and press the bar from the chest.
+                        trackingType: weight_reps
+                        unilateral: false
+                        primaryMuscle: chest
+                        secondaryMuscles: [triceps, front_delts]
+                        equipment: [barbell, bench]
+                        media:
+                          - type: image
+                            url: https://media.forma.invalid/exercises/bench-press-1.jpg
+                            order: 1
+                        source:
+                          sourceName: Open exercise dataset
+                          sourceRecordId: Barbell_Bench_Press
+                          license: Unlicense
+                          attributionText: Exercise data from an open dataset.
+                        archived: false
+                    nextCursor: 101
+                    hasMore: false
+        '304':
+          description: Not modified.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /sync/push:
+    post:
+      tags: [sync]
+      operationId: pushChanges
+      summary: Apply a batch of unit snapshots atomically
+      description: |
+        UC-22 · BR-SYNC-01..07, 09. The batch is applied in one transaction. Business-rule violations do not fail
+        the batch: they produce the per-unit outcome `rejected`. A repeated `Idempotency-Key` (= `batchId`) returns
+        the stored response.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Equal to `batchId`.
+          schema:
+            $ref: '#/components/schemas/Uuid'
+        - $ref: '#/components/parameters/AppVersion'
+        - $ref: '#/components/parameters/Platform'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncPushRequest'
+            examples:
+              finishedWorkout:
+                $ref: '#/components/examples/PushFinishedWorkout'
+      responses:
+        '200':
+          description: One result per change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncPushResponse'
+              examples:
+                results:
+                  $ref: '#/components/examples/PushResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /sync/pull:
+    get:
+      tags: [sync]
+      operationId: pullChanges
+      summary: Units changed after a cursor
+      description: "UC-22 · BR-SYNC-02, 05, 08. State-based feed; deletions appear with `deleted: true`. The device is identified by the session (sessions are bound to one device), and `after` is recorded as its acknowledged cursor for tombstone purging."
+      parameters:
+        - $ref: '#/components/parameters/After'
+        - $ref: '#/components/parameters/FeedLimit'
+        - $ref: '#/components/parameters/AppVersion'
+        - $ref: '#/components/parameters/Platform'
+      responses:
+        '200':
+          description: A page of changes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncPullPage'
+              examples:
+                page:
+                  $ref: '#/components/examples/PullPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /health:
+    get:
+      tags: [operations]
+      operationId: getHealth
+      summary: Public liveness summary
+      security: []
+      responses:
+        '200':
+          description: Up.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              examples:
+                up:
+                  value:
+                    status: UP
+        '503':
+          description: Down.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              examples:
+                down:
+                  value:
+                    status: DOWN
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /meta:
+    get:
+      tags: [operations]
+      operationId: getMeta
+      summary: Minimum app version, maintenance flag, server time
+      security: []
+      responses:
+        '200':
+          description: Metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta'
+              examples:
+                meta:
+                  value:
+                    minimumAppVersion: 1.0.0
+                    latestAppVersion: 1.2.0
+                    maintenance: false
+                    serverTime: '2026-12-16T23:05:00Z'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /exercises:
+    get:
+      tags: [exercises]
+      operationId: searchExercises
+      summary: Search built-in and own custom exercises
+      description: EXER-01.
+      x-release: R3
+      parameters:
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 80
+        - name: primaryMuscle
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Muscle'
+        - name: equipment
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Equipment'
+        - name: archived
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageLimit'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Exercises.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExerciseView'
+                  nextCursor:
+                    $ref: '#/components/schemas/NullableCursor'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /exercises/{exerciseId}:
+    parameters:
+      - $ref: '#/components/parameters/ExerciseId'
+    get:
+      tags: [exercises]
+      operationId: getExercise
+      summary: Exercise details with attribution
+      description: EXER-02.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Exercise.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [exercises]
+      operationId: replaceCustomExercise
+      summary: Create or replace a custom exercise
+      description: EXER-04 · BR-EX-01, 03, 05. A name already used by another active custom exercise answers `422` with field code `name_taken`.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomExerciseSnapshot'
+      responses:
+        '200':
+          description: Replaced.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomExerciseSnapshot'
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomExerciseSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /exercises/{exerciseId}/archive:
+    post:
+      tags: [exercises]
+      operationId: archiveCustomExercise
+      summary: Archive a custom exercise
+      description: BR-EX-02.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/ExerciseId'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Archived.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomExerciseSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /exercises/{exerciseId}/restore:
+    post:
+      tags: [exercises]
+      operationId: restoreCustomExercise
+      summary: Restore an archived custom exercise
+      description: BR-EX-02, BR-EX-05 (the name is checked again).
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/ExerciseId'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Restored.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomExerciseSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /exercises/{exerciseId}/note:
+    parameters:
+      - $ref: '#/components/parameters/ExerciseId'
+    get:
+      tags: [exercises]
+      operationId: getExerciseNote
+      summary: The user's personal note on an exercise
+      x-release: R3
+      responses:
+        '200':
+          description: Note.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseNoteSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [exercises]
+      operationId: replaceExerciseNote
+      summary: Create or replace the personal note
+      description: EXER-05 · BR-EX-04.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseNoteSnapshot'
+      responses:
+        '200':
+          description: Stored.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseNoteSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      tags: [exercises]
+      operationId: deleteExerciseNote
+      summary: Delete the personal note
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /exercises/{exerciseId}/records:
+    get:
+      tags: [exercises]
+      operationId: getExerciseRecords
+      summary: Records of one exercise
+      description: STAT-01 · BR-PR-01..08.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/ExerciseId'
+      responses:
+        '200':
+          description: Records.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseRecords'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /programs:
+    get:
+      tags: [programs]
+      operationId: listPrograms
+      summary: List the user's programs
+      description: WEB-02.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Program summaries.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProgramSummary'
+                  nextCursor:
+                    $ref: '#/components/schemas/NullableCursor'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /programs/{programId}:
+    parameters:
+      - $ref: '#/components/parameters/ProgramId'
+    get:
+      tags: [programs]
+      operationId: getProgram
+      summary: Full program aggregate
+      x-release: R3
+      responses:
+        '200':
+          description: Program.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgramSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [programs]
+      operationId: replaceProgram
+      summary: Create or replace a program aggregate
+      description: |
+        PROG-01..07 · BR-SYNC-02, 03. On a version conflict the server keeps its version, stores the submitted one
+        as "<name> (conflict copy)" and answers `409 program_conflict` with `currentVersion` and `conflictCopyId`.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramSnapshot'
+      responses:
+        '200':
+          description: Replaced.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgramSnapshot'
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgramSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      tags: [programs]
+      operationId: deleteProgram
+      summary: Delete a program
+      description: PROG-05 · BR-PROG-08. Past workouts keep their data. A delete of a program edited after `If-Match` is ignored (edit wins, BR-SYNC-04) and answers `409`.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /training-state:
+    get:
+      tags: [programs]
+      operationId: getTrainingState
+      summary: Active program, positions and next workout
+      description: PROG-09 · BR-PROG-02, 03.
+      x-release: R3
+      responses:
+        '200':
+          description: Training state.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingStateSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /training-state/active-program:
+    put:
+      tags: [programs]
+      operationId: activateProgram
+      summary: Activate a program with its starting workout
+      description: PROG-09 · BR-PROG-02, 10.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateProgramRequest'
+      responses:
+        '200':
+          description: New training state.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingStateSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /history:
+    get:
+      tags: [history]
+      operationId: listHistory
+      summary: Finished workouts and skipped entries, newest first
+      description: LOG-12, WEB-01 · UC-20.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: History page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /workouts/{workoutId}:
+    parameters:
+      - $ref: '#/components/parameters/WorkoutId'
+    get:
+      tags: [history]
+      operationId: getWorkout
+      summary: Full finished workout
+      x-release: R3
+      responses:
+        '200':
+          description: Workout.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [history]
+      operationId: replaceWorkout
+      summary: Replace a finished workout
+      description: LOG-13 · BR-SYNC-03, 07. Last-arriving wins; the replaced version goes to the sync log.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutSnapshot'
+      responses:
+        '200':
+          description: Replaced.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      tags: [history]
+      operationId: deleteWorkout
+      summary: Delete a finished workout
+      description: LOG-13 · BR-PR-08.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /skipped-entries/{entryId}:
+    delete:
+      tags: [history]
+      operationId: deleteSkippedEntry
+      summary: Delete a skipped entry
+      description: PROG-10 · BR-PROG-04. The program position does not move back.
+      x-release: R3
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /records:
+    get:
+      tags: [history]
+      operationId: getRecordsSummary
+      summary: Records summary for all exercises with counted sets
+      description: STAT-01, WEB-01.
+      x-release: R3
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Records summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordsSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: ES256 access token, 15 minutes (BR-ACC-03). Claims sub (user), sid (session), roles.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: UUID; repeated keys with the same body return the stored response for 24 hours.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    AppVersion:
+      name: Forma-App-Version
+      in: header
+      required: false
+      description: Semantic version of the client app. Below the minimum supported version the API answers `426`.
+      schema:
+        type: string
+        pattern: '^\d+\.\d+\.\d+$'
+        example: 1.0.0
+    Platform:
+      name: Forma-Platform
+      in: header
+      required: false
+      schema:
+        type: string
+        enum: [android, web, ios]
+    After:
+      name: after
+      in: query
+      required: true
+      description: Exclusive sequence cursor; 0 for the first page.
+      schema:
+        type: integer
+        format: int64
+        minimum: 0
+    FeedLimit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 1000
+        default: 500
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque keyset cursor from the previous page.
+      schema:
+        type: string
+        maxLength: 200
+    PageLimit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: Current version as an entity tag, required to replace or delete an existing unit (`428` when missing).
+      schema:
+        type: string
+        example: '"41"'
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: '`*` to create a unit with a client-generated ID.'
+      schema:
+        type: string
+        enum: ['*']
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: Language for built-in exercise names (`en` or `es`); falls back to English.
+      schema:
+        type: string
+        example: es
+    ExerciseId:
+      name: exerciseId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    ProgramId:
+      name: programId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    WorkoutId:
+      name: workoutId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+  headers:
+    ETag:
+      description: Version of the unit, or a cache validator for feeds.
+      schema:
+        type: string
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    BadRequest:
+      description: Malformed request (`malformed_request`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            malformed:
+              value:
+                type: https://forma.invalid/problems/malformed-request
+                title: Malformed request
+                status: 400
+                code: malformed_request
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    Unauthorized:
+      description: '`unauthenticated`, `invalid_credentials`, `token_expired`, `session_expired` or `session_revoked`.'
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            expired:
+              value:
+                type: https://forma.invalid/problems/token-expired
+                title: Access token expired
+                status: 401
+                code: token_expired
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    Forbidden:
+      description: '`email_not_verified` or `forbidden`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            notVerified:
+              value:
+                type: https://forma.invalid/problems/email-not-verified
+                title: Email not verified
+                status: 403
+                code: email_not_verified
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    NotFound:
+      description: Unknown resource, including resources of other users (NFR-06).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: '`email_in_use` or `program_conflict` (with `currentVersion` and `conflictCopyId`), or a delete superseded by an edit.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            programConflict:
+              value:
+                type: https://forma.invalid/problems/program-conflict
+                title: Program changed elsewhere
+                status: 409
+                code: program_conflict
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                currentVersion: 41
+                conflictCopyId: 0193b4a2-3333-5aaa-8bbb-0123456789ab
+    Gone:
+      description: '`link_expired` or `link_used`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PayloadTooLarge:
+      description: Body above 1 MB (`payload_too_large`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnprocessableContent:
+      description: '`validation_failed` with `errors[]`, or `idempotency_key_reused`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            password:
+              value:
+                type: https://forma.invalid/problems/validation-failed
+                title: Request validation failed
+                status: 422
+                code: validation_failed
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                errors:
+                  - pointer: /password
+                    code: password_too_common
+    UpgradeRequired:
+      description: App version below the minimum supported (`app_update_required`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PreconditionRequired:
+      description: '`If-Match` missing on a versioned write (`precondition_required`).'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: '`rate_limited` or `sign_in_locked`.'
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            locked:
+              value:
+                type: https://forma.invalid/problems/sign-in-locked
+                title: Sign-in temporarily locked
+                status: 429
+                code: sign_in_locked
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                retryAfterSeconds: 900
+    ServiceUnavailable:
+      description: Planned maintenance (`maintenance`).
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  examples:
+    SessionTokens:
+      value:
+        userId: 0193b4a2-6c1d-7e2f-8a3b-4c5d6e7f8091
+        sessionId: 0193b4a2-4444-7aaa-8bbb-0123456789ab
+        accessToken: eyJhbGciOiJFUzI1NiIsImtpZCI6ImsxIn0.e30.c2lnbmF0dXJl
+        accessTokenExpiresAt: '2026-12-16T23:20:00Z'
+        refreshToken: rt_9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e
+        refreshTokenExpiresAt: '2027-01-15T23:05:00Z'
+    PushFinishedWorkout:
+      summary: A finished workout and the advanced training state
+      value:
+        batchId: 0193b4a2-5555-7aaa-8bbb-0123456789ab
+        deviceId: 0193b4a2-1111-7aaa-8bbb-0123456789ab
+        schemaVersion: 1
+        changes:
+          - changeId: 0193b4a2-6666-7aaa-8bbb-0123456789ab
+            unitType: training_state
+            unitId: dc8d7fdb-0aa9-5f81-9cb0-f903fbf2cc50
+            operation: upsert
+            baseVersion: 37
+            snapshot:
+              id: dc8d7fdb-0aa9-5f81-9cb0-f903fbf2cc50
+              activeProgramId: 0193b4a2-7777-7aaa-8bbb-0123456789ab
+              positions:
+                - programId: 0193b4a2-7777-7aaa-8bbb-0123456789ab
+                  nextProgramWorkoutId: 0193b4a2-7778-7aaa-8bbb-0123456789ab
+                  nextSequenceIndex: 2
+                  status: at_workout
+          - changeId: 0193b4a2-6667-7aaa-8bbb-0123456789ab
+            unitType: workout
+            unitId: 0193b4a2-8888-7aaa-8bbb-0123456789ab
+            operation: upsert
+            baseVersion: null
+            snapshot:
+              id: 0193b4a2-8888-7aaa-8bbb-0123456789ab
+              name: Pull A
+              startedAt: '2026-12-16T17:58:00Z'
+              finishedAt: '2026-12-16T19:05:00Z'
+              utcOffsetMinutes: -300
+              lastActivityAt: '2026-12-16T19:04:30Z'
+              autoFinished: false
+              note: null
+              programId: 0193b4a2-7777-7aaa-8bbb-0123456789ab
+              programWorkoutId: 0193b4a2-7779-7aaa-8bbb-0123456789ab
+              programNameSnapshot: PPL 6-day
+              defaultRestSeconds: 120
+              exercises:
+                - id: 0193b4a2-9999-7aaa-8bbb-0123456789ab
+                  order: 1
+                  exerciseId: 0193a000-0000-7000-8000-000000000101
+                  plannedExerciseId: 0193b4a2-777a-7aaa-8bbb-0123456789ab
+                  programNoteSnapshot: Pause one second at the chest
+                  note: null
+                  restSeconds: 180
+                  sets:
+                    - id: 0193b4a2-aaaa-7aaa-8bbb-0123456789ab
+                      order: 1
+                      setType: working
+                      doneAt: '2026-12-16T18:05:00Z'
+                      toFailure: false
+                      rpe: 8
+                      weightKg: 61.235
+                      reps: 5
+                      repsLeft: null
+                      repsRight: null
+                      durationSeconds: null
+                      durationLeftSeconds: null
+                      durationRightSeconds: null
+                      distanceMetres: null
+                      targets:
+                        repsMin: 5
+                        repsMax: 5
+                        weightKg: 61.235
+                        rpe: null
+                        durationSeconds: null
+                        distanceMetres: null
+    PushResults:
+      value:
+        batchId: 0193b4a2-5555-7aaa-8bbb-0123456789ab
+        results:
+          - changeId: 0193b4a2-6666-7aaa-8bbb-0123456789ab
+            unitType: training_state
+            unitId: dc8d7fdb-0aa9-5f81-9cb0-f903fbf2cc50
+            outcome: applied
+            version: 52
+          - changeId: 0193b4a2-6667-7aaa-8bbb-0123456789ab
+            unitType: workout
+            unitId: 0193b4a2-8888-7aaa-8bbb-0123456789ab
+            outcome: applied
+            version: 53
+    PullPage:
+      value:
+        epoch: 0193a000-eeee-7000-8000-000000000001
+        changes:
+          - unitType: exercise_note
+            unitId: 9682fb1f-1fa3-52fc-b856-6c0b89a31f46
+            version: 54
+            deleted: false
+            snapshot:
+              id: 9682fb1f-1fa3-52fc-b856-6c0b89a31f46
+              exerciseId: 0193a000-0000-7000-8000-000000000101
+              text: Grip one finger wider than shoulder width.
+          - unitType: skipped_entry
+            unitId: 0193b4a2-bbbb-7aaa-8bbb-0123456789ab
+            version: 55
+            deleted: true
+        nextCursor: 55
+        hasMore: false
+        resetRequired: false
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+      example: 0193b4a2-6c1d-7e2f-8a3b-4c5d6e7f8091
+    NullableUuid:
+      type: [string, 'null']
+      format: uuid
+    Instant:
+      type: string
+      format: date-time
+      description: ISO 8601 UTC instant.
+      example: '2026-12-16T23:05:00Z'
+    Version:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Server-assigned version from the per-user sequence (BR-SYNC-02).
+    NullableCursor:
+      type: [string, 'null']
+    UtcOffsetMinutes:
+      type: integer
+      minimum: -840
+      maximum: 840
+      description: Device time-zone offset when the event happened (BR-LOG-11).
+    WeightKg:
+      type: number
+      minimum: -500
+      maximum: 1000
+      description: Kilograms with at most 3 decimals; must be a 0.25 kg step or a 0.5 lb step converted to the nearest gram (BR-LOG-07). Negative only for bodyweight + reps.
+    NullableWeightKg:
+      oneOf:
+        - $ref: '#/components/schemas/WeightKg'
+        - type: 'null'
+    NullableReps:
+      type: [integer, 'null']
+      minimum: 1
+      maximum: 999
+    NullableDurationSeconds:
+      type: [integer, 'null']
+      minimum: 1
+      maximum: 86400
+    NullableDistanceMetres:
+      type: [integer, 'null']
+      minimum: 1
+      maximum: 1000000
+    NullableRpe:
+      type: [number, 'null']
+      minimum: 1
+      maximum: 10
+      multipleOf: 0.5
+    Name:
+      type: string
+      minLength: 1
+      maxLength: 80
+    NullableText:
+      type: [string, 'null']
+      maxLength: 2000
+    Language:
+      type: string
+      enum: [en, es]
+    WeightUnit:
+      type: string
+      enum: [kg, lb]
+    LengthUnit:
+      type: string
+      enum: [cm, in]
+    TrackingType:
+      type: string
+      enum: [weight_reps, bodyweight_reps, duration, distance_duration]
+    SetType:
+      type: string
+      enum: [warm_up, working, drop]
+    Muscle:
+      type: string
+      enum: [chest, upper_back, lats, lower_back, traps, front_delts, side_delts, rear_delts, biceps, triceps, forearms, abs, obliques, glutes, quads, hamstrings, adductors, abductors, calves, neck, full_body]
+    Equipment:
+      type: string
+      enum: [barbell, dumbbell, kettlebell, machine, cable, smith_machine, ez_bar, trap_bar, bands, bodyweight, bench, pull_up_bar, medicine_ball, plate, other]
+    UnitType:
+      type: string
+      enum: [preferences, custom_exercise, exercise_note, program, training_state, workout, skipped_entry, body_entry]
+    Problem:
+      type: object
+      description: RFC 9457 problem details with Forma extensions.
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          description: Stable machine-readable code translated by clients (NFR-08).
+        traceId:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+        retryAfterSeconds:
+          type: integer
+        currentVersion:
+          $ref: '#/components/schemas/Version'
+        conflictCopyId:
+          $ref: '#/components/schemas/Uuid'
+        minimumVersion:
+          type: string
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [pointer, code]
+      properties:
+        pointer:
+          type: string
+          description: JSON Pointer into the request body.
+          example: /password
+        code:
+          type: string
+          example: password_too_common
+    DeviceInfo:
+      type: object
+      additionalProperties: false
+      required: [deviceId, deviceName, platform]
+      properties:
+        deviceId:
+          $ref: '#/components/schemas/Uuid'
+        deviceName:
+          type: string
+          maxLength: 80
+        platform:
+          type: string
+          enum: [android, web, ios]
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 128
+      writeOnly: true
+    RegistrationRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, weightUnit, lengthUnit, language, device]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/Password'
+        weightUnit:
+          $ref: '#/components/schemas/WeightUnit'
+        lengthUnit:
+          $ref: '#/components/schemas/LengthUnit'
+        language:
+          $ref: '#/components/schemas/Language'
+        device:
+          $ref: '#/components/schemas/DeviceInfo'
+    RegistrationAccepted:
+      type: object
+      additionalProperties: false
+      required: [registrationId, registrationTicket, ticketExpiresAt]
+      properties:
+        registrationId:
+          $ref: '#/components/schemas/Uuid'
+        registrationTicket:
+          type: string
+          description: One-time secret; keep in secure storage.
+        ticketExpiresAt:
+          $ref: '#/components/schemas/Instant'
+    TicketExchangeRequest:
+      type: object
+      additionalProperties: false
+      required: [registrationTicket, device]
+      properties:
+        registrationTicket:
+          type: string
+          maxLength: 200
+        device:
+          $ref: '#/components/schemas/DeviceInfo'
+    TokenRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 200
+    EmailRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+    SignInRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, device]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+        device:
+          $ref: '#/components/schemas/DeviceInfo'
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 200
+    SessionTokens:
+      type: object
+      additionalProperties: false
+      required: [userId, sessionId, accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        userId:
+          $ref: '#/components/schemas/Uuid'
+        sessionId:
+          $ref: '#/components/schemas/Uuid'
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          $ref: '#/components/schemas/Instant'
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          $ref: '#/components/schemas/Instant'
+    PasswordResetConfirmRequest:
+      type: object
+      additionalProperties: false
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+          maxLength: 200
+        newPassword:
+          $ref: '#/components/schemas/Password'
+    PasswordConfirmation:
+      type: object
+      additionalProperties: false
+      required: [password]
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+    EmailChangeRequest:
+      type: object
+      additionalProperties: false
+      required: [newEmail, password]
+      properties:
+        newEmail:
+          $ref: '#/components/schemas/Email'
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+    Me:
+      type: object
+      additionalProperties: false
+      required: [id, email, emailVerified, roles, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        email:
+          $ref: '#/components/schemas/Email'
+        pendingEmail:
+          type: [string, 'null']
+          format: email
+        emailVerified:
+          type: boolean
+        displayName:
+          type: [string, 'null']
+          maxLength: 50
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [lifter, trainer, admin]
+        createdAt:
+          $ref: '#/components/schemas/Instant'
+    UpdateMeRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 50
+    SessionInfo:
+      type: object
+      additionalProperties: false
+      required: [id, deviceId, deviceName, platform, createdAt, lastUsedAt, expiresAt, current]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        deviceId:
+          $ref: '#/components/schemas/Uuid'
+        deviceName:
+          type: string
+        platform:
+          type: string
+          enum: [android, web, ios]
+        createdAt:
+          $ref: '#/components/schemas/Instant'
+        lastUsedAt:
+          $ref: '#/components/schemas/Instant'
+        expiresAt:
+          $ref: '#/components/schemas/Instant'
+        current:
+          type: boolean
+    ExportJob:
+      type: object
+      additionalProperties: false
+      required: [id, status, createdAt, files]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          type: string
+          enum: [queued, running, ready, failed]
+        createdAt:
+          $ref: '#/components/schemas/Instant'
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+        files:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [format, url]
+            properties:
+              format:
+                type: string
+                enum: [json, csv]
+              url:
+                type: string
+                format: uri
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN]
+    Meta:
+      type: object
+      additionalProperties: false
+      required: [minimumAppVersion, maintenance, serverTime]
+      properties:
+        minimumAppVersion:
+          type: string
+        latestAppVersion:
+          type: string
+        maintenance:
+          type: boolean
+        serverTime:
+          $ref: '#/components/schemas/Instant'
+    LocalizedText:
+      type: object
+      description: Text per language; English is always present.
+      required: [en]
+      properties:
+        en:
+          type: string
+        es:
+          type: string
+      additionalProperties:
+        type: string
+    CatalogExercise:
+      type: object
+      additionalProperties: false
+      required: [id, seq, name, trackingType, unilateral, primaryMuscle, secondaryMuscles, equipment, media, source, archived]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        seq:
+          type: integer
+          format: int64
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        description:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        trackingType:
+          $ref: '#/components/schemas/TrackingType'
+        unilateral:
+          type: boolean
+        primaryMuscle:
+          $ref: '#/components/schemas/Muscle'
+        secondaryMuscles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Muscle'
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Equipment'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaRef'
+        source:
+          $ref: '#/components/schemas/ExerciseSource'
+        archived:
+          type: boolean
+    MediaRef:
+      type: object
+      additionalProperties: false
+      required: [type, url, order]
+      properties:
+        type:
+          type: string
+          enum: [image, video]
+        url:
+          type: string
+          format: uri
+        order:
+          type: integer
+          minimum: 1
+    ExerciseSource:
+      type: object
+      additionalProperties: false
+      required: [sourceName, sourceRecordId, license, attributionText]
+      properties:
+        sourceName:
+          type: string
+        sourceRecordId:
+          type: string
+        license:
+          type: string
+        attributionText:
+          type: string
+    CatalogChangesPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor, hasMore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogExercise'
+        nextCursor:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    RestSetting:
+      type: object
+      additionalProperties: false
+      required: [enabled, seconds]
+      properties:
+        enabled:
+          type: boolean
+        seconds:
+          type: integer
+          minimum: 0
+          maximum: 3600
+    SetTargets:
+      type: object
+      additionalProperties: false
+      description: All optional; allowed fields depend on the exercise's tracking type (INV-PROG-02).
+      properties:
+        repsMin:
+          $ref: '#/components/schemas/NullableReps'
+        repsMax:
+          $ref: '#/components/schemas/NullableReps'
+        weightKg:
+          $ref: '#/components/schemas/NullableWeightKg'
+        rpe:
+          $ref: '#/components/schemas/NullableRpe'
+        durationSeconds:
+          $ref: '#/components/schemas/NullableDurationSeconds'
+        distanceMetres:
+          $ref: '#/components/schemas/NullableDistanceMetres'
+    PreferencesSnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `preferences` (one per user, deterministic ID).
+      required: [id, weightUnit, lengthUnit, language, autoFinishHours, programGuideSeen]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        weightUnit:
+          $ref: '#/components/schemas/WeightUnit'
+        lengthUnit:
+          $ref: '#/components/schemas/LengthUnit'
+        language:
+          $ref: '#/components/schemas/Language'
+        autoFinishHours:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 72
+          description: Auto-finish period (BR-LOG-12); null when turned off.
+        programGuideSeen:
+          type: boolean
+    CustomExerciseSnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `custom_exercise` (BR-EX-01..05).
+      required: [id, name, description, trackingType, unilateral, primaryMuscle, secondaryMuscles, equipment, archived]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          $ref: '#/components/schemas/Name'
+        description:
+          $ref: '#/components/schemas/NullableText'
+        trackingType:
+          $ref: '#/components/schemas/TrackingType'
+        unilateral:
+          type: boolean
+        primaryMuscle:
+          $ref: '#/components/schemas/Muscle'
+        secondaryMuscles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Muscle'
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Equipment'
+        archived:
+          type: boolean
+    ExerciseNoteSnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `exercise_note` (one per user and exercise, deterministic ID).
+      required: [id, exerciseId, text]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        exerciseId:
+          $ref: '#/components/schemas/Uuid'
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ProgramSnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `program` with all its members (BR-SYNC-09).
+      required: [id, name, description, lengthType, defaultRest, origin, conflictOfProgramId, weeks]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          $ref: '#/components/schemas/Name'
+        description:
+          $ref: '#/components/schemas/NullableText'
+        lengthType:
+          type: string
+          enum: [fixed, repeating]
+        defaultRest:
+          $ref: '#/components/schemas/RestSetting'
+        origin:
+          type: string
+          enum: [created, conflict_copy, copied_public, received_from_trainer]
+        conflictOfProgramId:
+          $ref: '#/components/schemas/NullableUuid'
+        weeks:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ProgramWeek'
+    ProgramWeek:
+      type: object
+      additionalProperties: false
+      required: [id, order, workouts]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        order:
+          type: integer
+          minimum: 1
+        workouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgramWorkout'
+    ProgramWorkout:
+      type: object
+      additionalProperties: false
+      required: [id, name, order, exercises]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          $ref: '#/components/schemas/Name'
+        order:
+          type: integer
+          minimum: 1
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannedExercise'
+    PlannedExercise:
+      type: object
+      additionalProperties: false
+      required: [id, order, exerciseId, programNote, restOverride, sets]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        order:
+          type: integer
+          minimum: 1
+        exerciseId:
+          $ref: '#/components/schemas/Uuid'
+        programNote:
+          $ref: '#/components/schemas/NullableText'
+        restOverride:
+          oneOf:
+            - $ref: '#/components/schemas/RestSetting'
+            - type: 'null'
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannedSet'
+    PlannedSet:
+      type: object
+      additionalProperties: false
+      required: [id, order, setType, targets]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        order:
+          type: integer
+          minimum: 1
+        setType:
+          $ref: '#/components/schemas/SetType'
+        targets:
+          $ref: '#/components/schemas/SetTargets'
+    ProgramPosition:
+      type: object
+      additionalProperties: false
+      required: [programId, nextProgramWorkoutId, nextSequenceIndex, status]
+      properties:
+        programId:
+          $ref: '#/components/schemas/Uuid'
+        nextProgramWorkoutId:
+          $ref: '#/components/schemas/NullableUuid'
+        nextSequenceIndex:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [at_workout, complete]
+    TrainingStateSnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `training_state` (one per user, deterministic ID; BR-PROG-02..06).
+      required: [id, activeProgramId, positions]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        activeProgramId:
+          $ref: '#/components/schemas/NullableUuid'
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgramPosition'
+    WorkoutSnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `workout`, finished workouts only (BR-SYNC-09). Every set is done (BR-LOG-08).
+      required: [id, name, startedAt, finishedAt, utcOffsetMinutes, lastActivityAt, autoFinished, note, programId, programWorkoutId, programNameSnapshot, defaultRestSeconds, exercises]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          $ref: '#/components/schemas/Name'
+        startedAt:
+          $ref: '#/components/schemas/Instant'
+        finishedAt:
+          $ref: '#/components/schemas/Instant'
+        utcOffsetMinutes:
+          $ref: '#/components/schemas/UtcOffsetMinutes'
+        lastActivityAt:
+          $ref: '#/components/schemas/Instant'
+        autoFinished:
+          type: boolean
+        note:
+          $ref: '#/components/schemas/NullableText'
+        programId:
+          $ref: '#/components/schemas/NullableUuid'
+        programWorkoutId:
+          $ref: '#/components/schemas/NullableUuid'
+        programNameSnapshot:
+          type: [string, 'null']
+          maxLength: 80
+        defaultRestSeconds:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 3600
+        exercises:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/WorkoutExercise'
+    WorkoutExercise:
+      type: object
+      additionalProperties: false
+      required: [id, order, exerciseId, plannedExerciseId, programNoteSnapshot, note, restSeconds, sets]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        order:
+          type: integer
+          minimum: 1
+        exerciseId:
+          $ref: '#/components/schemas/Uuid'
+        plannedExerciseId:
+          $ref: '#/components/schemas/NullableUuid'
+        programNoteSnapshot:
+          $ref: '#/components/schemas/NullableText'
+        note:
+          $ref: '#/components/schemas/NullableText'
+        restSeconds:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 3600
+        sets:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/WorkoutSet'
+    WorkoutSet:
+      type: object
+      additionalProperties: false
+      description: Performed values; the fields used depend on the exercise's tracking type and unilateral flag (BR-LOG-07).
+      required: [id, order, setType, doneAt, toFailure, rpe, weightKg, reps, repsLeft, repsRight, durationSeconds, durationLeftSeconds, durationRightSeconds, distanceMetres, targets]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        order:
+          type: integer
+          minimum: 1
+        setType:
+          $ref: '#/components/schemas/SetType'
+        doneAt:
+          $ref: '#/components/schemas/Instant'
+        toFailure:
+          type: boolean
+        rpe:
+          $ref: '#/components/schemas/NullableRpe'
+        weightKg:
+          $ref: '#/components/schemas/NullableWeightKg'
+        reps:
+          $ref: '#/components/schemas/NullableReps'
+        repsLeft:
+          $ref: '#/components/schemas/NullableReps'
+        repsRight:
+          $ref: '#/components/schemas/NullableReps'
+        durationSeconds:
+          $ref: '#/components/schemas/NullableDurationSeconds'
+        durationLeftSeconds:
+          $ref: '#/components/schemas/NullableDurationSeconds'
+        durationRightSeconds:
+          $ref: '#/components/schemas/NullableDurationSeconds'
+        distanceMetres:
+          $ref: '#/components/schemas/NullableDistanceMetres'
+        targets:
+          oneOf:
+            - $ref: '#/components/schemas/SetTargets'
+            - type: 'null'
+    SkippedEntrySnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `skipped_entry` (BR-PROG-04). Created and deleted, never edited.
+      required: [id, programId, programWorkoutId, programNameSnapshot, programWorkoutNameSnapshot, skippedAt, utcOffsetMinutes]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        programId:
+          $ref: '#/components/schemas/Uuid'
+        programWorkoutId:
+          $ref: '#/components/schemas/Uuid'
+        programNameSnapshot:
+          $ref: '#/components/schemas/Name'
+        programWorkoutNameSnapshot:
+          $ref: '#/components/schemas/Name'
+        skippedAt:
+          $ref: '#/components/schemas/Instant'
+        utcOffsetMinutes:
+          $ref: '#/components/schemas/UtcOffsetMinutes'
+    BodyEntrySnapshot:
+      type: object
+      additionalProperties: false
+      description: Sync unit `body_entry` (R2).
+      x-release: R2
+      required: [id, date, bodyweightKg, bodyFatPercent, measurementsCm]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        date:
+          type: string
+          format: date
+        bodyweightKg:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 700
+        bodyFatPercent:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 80
+        measurementsCm:
+          type: object
+          additionalProperties:
+            type: number
+            minimum: 1
+            maximum: 400
+    AnyUnitSnapshot:
+      description: The snapshot schema is selected by the sibling `unitType`.
+      anyOf:
+        - $ref: '#/components/schemas/PreferencesSnapshot'
+        - $ref: '#/components/schemas/CustomExerciseSnapshot'
+        - $ref: '#/components/schemas/ExerciseNoteSnapshot'
+        - $ref: '#/components/schemas/ProgramSnapshot'
+        - $ref: '#/components/schemas/TrainingStateSnapshot'
+        - $ref: '#/components/schemas/WorkoutSnapshot'
+        - $ref: '#/components/schemas/SkippedEntrySnapshot'
+        - $ref: '#/components/schemas/BodyEntrySnapshot'
+    ChangeHeader:
+      type: object
+      required: [changeId, unitType, unitId, operation]
+      properties:
+        changeId:
+          $ref: '#/components/schemas/Uuid'
+        unitType:
+          $ref: '#/components/schemas/UnitType'
+        unitId:
+          $ref: '#/components/schemas/Uuid'
+        operation:
+          type: string
+          enum: [upsert, delete]
+        baseVersion:
+          description: Version the change is based on; null or absent for a unit never pushed.
+          oneOf:
+            - $ref: '#/components/schemas/Version'
+            - type: 'null'
+        recovery:
+          type: boolean
+          default: false
+          description: Re-push after a server restore (sync-architecture §9.2).
+    PreferencesUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: preferences
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/PreferencesSnapshot'
+      unevaluatedProperties: false
+    CustomExerciseUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: custom_exercise
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/CustomExerciseSnapshot'
+      unevaluatedProperties: false
+    ExerciseNoteUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: exercise_note
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/ExerciseNoteSnapshot'
+      unevaluatedProperties: false
+    ProgramUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: program
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/ProgramSnapshot'
+      unevaluatedProperties: false
+    TrainingStateUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: training_state
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/TrainingStateSnapshot'
+      unevaluatedProperties: false
+    WorkoutUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: workout
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/WorkoutSnapshot'
+      unevaluatedProperties: false
+    SkippedEntryUpsert:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: skipped_entry
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/SkippedEntrySnapshot'
+      unevaluatedProperties: false
+    BodyEntryUpsert:
+      x-release: R2
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: body_entry
+            operation:
+              const: upsert
+            snapshot:
+              $ref: '#/components/schemas/BodyEntrySnapshot'
+      unevaluatedProperties: false
+    UnitDelete:
+      allOf:
+        - $ref: '#/components/schemas/ChangeHeader'
+        - type: object
+          properties:
+            operation:
+              const: delete
+      unevaluatedProperties: false
+    SyncPushChange:
+      oneOf:
+        - $ref: '#/components/schemas/PreferencesUpsert'
+        - $ref: '#/components/schemas/CustomExerciseUpsert'
+        - $ref: '#/components/schemas/ExerciseNoteUpsert'
+        - $ref: '#/components/schemas/ProgramUpsert'
+        - $ref: '#/components/schemas/TrainingStateUpsert'
+        - $ref: '#/components/schemas/WorkoutUpsert'
+        - $ref: '#/components/schemas/SkippedEntryUpsert'
+        - $ref: '#/components/schemas/BodyEntryUpsert'
+        - $ref: '#/components/schemas/UnitDelete'
+    SyncPushRequest:
+      type: object
+      additionalProperties: false
+      required: [batchId, deviceId, schemaVersion, changes]
+      properties:
+        batchId:
+          $ref: '#/components/schemas/Uuid'
+        deviceId:
+          $ref: '#/components/schemas/Uuid'
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: Snapshot schema version the app was built with (sync-architecture §10.2).
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/SyncPushChange'
+    SyncOutcome:
+      type: string
+      enum: [applied, applied_replaced_server, kept_server_created_copy, restored, delete_superseded, already_deleted, duplicate, rejected]
+    SyncPushResult:
+      type: object
+      additionalProperties: false
+      required: [changeId, unitType, unitId, outcome]
+      properties:
+        changeId:
+          $ref: '#/components/schemas/Uuid'
+        unitType:
+          $ref: '#/components/schemas/UnitType'
+        unitId:
+          $ref: '#/components/schemas/Uuid'
+        outcome:
+          $ref: '#/components/schemas/SyncOutcome'
+        version:
+          description: Current server version of the unit after the change (absent for `rejected` of a new unit and for `already_deleted`).
+          $ref: '#/components/schemas/Version'
+        snapshot:
+          description: |
+            Server snapshot, present for `kept_server_created_copy`, `delete_superseded`, for `rejected` when the
+            unit exists, and for applied outcomes when the server stored something different from what was sent
+            (for example a renamed custom exercise or a normalized training state).
+          $ref: '#/components/schemas/AnyUnitSnapshot'
+        copy:
+          $ref: '#/components/schemas/ConflictCopy'
+        rejection:
+          $ref: '#/components/schemas/Rejection'
+    ConflictCopy:
+      type: object
+      additionalProperties: false
+      description: The device's version saved as a new program (BR-SYNC-03).
+      required: [unitId, version, snapshot]
+      properties:
+        unitId:
+          $ref: '#/components/schemas/Uuid'
+        version:
+          $ref: '#/components/schemas/Version'
+        snapshot:
+          $ref: '#/components/schemas/ProgramSnapshot'
+    Rejection:
+      type: object
+      additionalProperties: false
+      required: [code, errors]
+      properties:
+        code:
+          type: string
+          example: validation_failed
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+    SyncPushResponse:
+      type: object
+      additionalProperties: false
+      required: [batchId, results]
+      properties:
+        batchId:
+          $ref: '#/components/schemas/Uuid'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncPushResult'
+    PullHeader:
+      type: object
+      required: [unitType, unitId, version, deleted]
+      properties:
+        unitType:
+          $ref: '#/components/schemas/UnitType'
+        unitId:
+          $ref: '#/components/schemas/Uuid'
+        version:
+          $ref: '#/components/schemas/Version'
+        deleted:
+          type: boolean
+    PreferencesPulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: preferences
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/PreferencesSnapshot'
+      unevaluatedProperties: false
+    CustomExercisePulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: custom_exercise
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/CustomExerciseSnapshot'
+      unevaluatedProperties: false
+    ExerciseNotePulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: exercise_note
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/ExerciseNoteSnapshot'
+      unevaluatedProperties: false
+    ProgramPulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: program
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/ProgramSnapshot'
+      unevaluatedProperties: false
+    TrainingStatePulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: training_state
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/TrainingStateSnapshot'
+      unevaluatedProperties: false
+    WorkoutPulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: workout
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/WorkoutSnapshot'
+      unevaluatedProperties: false
+    SkippedEntryPulled:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: skipped_entry
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/SkippedEntrySnapshot'
+      unevaluatedProperties: false
+    BodyEntryPulled:
+      x-release: R2
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          required: [snapshot]
+          properties:
+            unitType:
+              const: body_entry
+            deleted:
+              const: false
+            snapshot:
+              $ref: '#/components/schemas/BodyEntrySnapshot'
+      unevaluatedProperties: false
+    UnitDeleted:
+      allOf:
+        - $ref: '#/components/schemas/PullHeader'
+        - type: object
+          properties:
+            deleted:
+              const: true
+      unevaluatedProperties: false
+    SyncPullChange:
+      oneOf:
+        - $ref: '#/components/schemas/PreferencesPulled'
+        - $ref: '#/components/schemas/CustomExercisePulled'
+        - $ref: '#/components/schemas/ExerciseNotePulled'
+        - $ref: '#/components/schemas/ProgramPulled'
+        - $ref: '#/components/schemas/TrainingStatePulled'
+        - $ref: '#/components/schemas/WorkoutPulled'
+        - $ref: '#/components/schemas/SkippedEntryPulled'
+        - $ref: '#/components/schemas/BodyEntryPulled'
+        - $ref: '#/components/schemas/UnitDeleted'
+    SyncPullPage:
+      type: object
+      additionalProperties: false
+      required: [epoch, changes, nextCursor, hasMore, resetRequired]
+      properties:
+        epoch:
+          $ref: '#/components/schemas/Uuid'
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncPullChange'
+        nextCursor:
+          type: integer
+          format: int64
+          minimum: 0
+        hasMore:
+          type: boolean
+        resetRequired:
+          type: boolean
+          description: The cursor is below the purge horizon; resynchronize from 0 (sync-architecture §9.1).
+    ExerciseView:
+      type: object
+      additionalProperties: false
+      required: [id, kind, name, trackingType, unilateral, primaryMuscle, secondaryMuscles, equipment, archived]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        kind:
+          type: string
+          enum: [built_in, custom]
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        trackingType:
+          $ref: '#/components/schemas/TrackingType'
+        unilateral:
+          type: boolean
+        primaryMuscle:
+          $ref: '#/components/schemas/Muscle'
+        secondaryMuscles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Muscle'
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/Equipment'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaRef'
+        source:
+          oneOf:
+            - $ref: '#/components/schemas/ExerciseSource'
+            - type: 'null'
+        archived:
+          type: boolean
+        lockedFields:
+          type: boolean
+          description: True when the tracking type and unilateral flag can no longer change (BR-EX-01).
+    RecordEntry:
+      type: object
+      additionalProperties: false
+      required: [valueKg, workoutId, setId, achievedAt]
+      properties:
+        valueKg:
+          type: number
+        workoutId:
+          $ref: '#/components/schemas/Uuid'
+        setId:
+          $ref: '#/components/schemas/NullableUuid'
+        achievedAt:
+          $ref: '#/components/schemas/Instant'
+    RepRecordEntry:
+      allOf:
+        - $ref: '#/components/schemas/RecordEntry'
+        - type: object
+          required: [reps]
+          properties:
+            reps:
+              type: integer
+              minimum: 1
+              maximum: 12
+    NullableRecordEntry:
+      oneOf:
+        - $ref: '#/components/schemas/RecordEntry'
+        - type: 'null'
+    ExerciseRecords:
+      type: object
+      additionalProperties: false
+      required: [exerciseId, maxWeight, repRecords, e1rm, bestSessionVolume]
+      properties:
+        exerciseId:
+          $ref: '#/components/schemas/Uuid'
+        maxWeight:
+          $ref: '#/components/schemas/NullableRecordEntry'
+        repRecords:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepRecordEntry'
+        e1rm:
+          $ref: '#/components/schemas/NullableRecordEntry'
+        bestSessionVolume:
+          $ref: '#/components/schemas/NullableRecordEntry'
+    RecordsSummary:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [exerciseId, exerciseName, maxWeightKg, e1rmKg, lastRecordAt]
+            properties:
+              exerciseId:
+                $ref: '#/components/schemas/Uuid'
+              exerciseName:
+                type: string
+              maxWeightKg:
+                type: [number, 'null']
+              e1rmKg:
+                type: [number, 'null']
+              lastRecordAt:
+                $ref: '#/components/schemas/Instant'
+    ProgramSummary:
+      type: object
+      additionalProperties: false
+      required: [id, name, lengthType, weekCount, workoutCount, origin, active, version]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          $ref: '#/components/schemas/Name'
+        lengthType:
+          type: string
+          enum: [fixed, repeating]
+        weekCount:
+          type: integer
+          minimum: 1
+        workoutCount:
+          type: integer
+          minimum: 0
+        origin:
+          type: string
+          enum: [created, conflict_copy, copied_public, received_from_trainer]
+        active:
+          type: boolean
+        version:
+          $ref: '#/components/schemas/Version'
+    ActivateProgramRequest:
+      type: object
+      additionalProperties: false
+      required: [programId]
+      properties:
+        programId:
+          $ref: '#/components/schemas/Uuid'
+        startProgramWorkoutId:
+          description: Defaults to the first program workout of week 1 (BR-PROG-10).
+          oneOf:
+            - $ref: '#/components/schemas/Uuid'
+            - type: 'null'
+    HistoryWorkoutItem:
+      type: object
+      additionalProperties: false
+      required: [kind, id, name, startedAt, finishedAt, utcOffsetMinutes, durationSeconds, volumeKg, setCount, prCount]
+      properties:
+        kind:
+          const: workout
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          $ref: '#/components/schemas/Name'
+        programNameSnapshot:
+          type: [string, 'null']
+        startedAt:
+          $ref: '#/components/schemas/Instant'
+        finishedAt:
+          $ref: '#/components/schemas/Instant'
+        utcOffsetMinutes:
+          $ref: '#/components/schemas/UtcOffsetMinutes'
+        durationSeconds:
+          type: integer
+          minimum: 0
+        volumeKg:
+          type: number
+          minimum: 0
+        setCount:
+          type: integer
+          minimum: 0
+        prCount:
+          type: integer
+          minimum: 0
+    HistorySkippedItem:
+      type: object
+      additionalProperties: false
+      required: [kind, id, programNameSnapshot, programWorkoutNameSnapshot, skippedAt, utcOffsetMinutes]
+      properties:
+        kind:
+          const: skipped
+        id:
+          $ref: '#/components/schemas/Uuid'
+        programNameSnapshot:
+          type: string
+        programWorkoutNameSnapshot:
+          type: string
+        skippedAt:
+          $ref: '#/components/schemas/Instant'
+        utcOffsetMinutes:
+          $ref: '#/components/schemas/UtcOffsetMinutes'
+    HistoryPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/HistoryWorkoutItem'
+              - $ref: '#/components/schemas/HistorySkippedItem'
+        nextCursor:
+          $ref: '#/components/schemas/NullableCursor'

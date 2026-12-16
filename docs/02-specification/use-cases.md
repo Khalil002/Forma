@@ -252,7 +252,8 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
    times (PROG-08); otherwise it is available behind a "Show guide" button.
 2. The lifter enters a name, optional description, and chooses fixed length (number of weeks) or repeating.
 3. The lifter sets the default rest time on or off, and its duration.
-4. The app creates the program with week 1 and one empty program workout.
+4. The app creates the program with its weeks (one week for a repeating program, N for a fixed length of N weeks),
+   each with one empty program workout.
 5. The lifter builds the program (UC-10) and saves.
 
 **Alternate flows**

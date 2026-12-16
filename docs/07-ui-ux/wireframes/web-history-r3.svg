@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">R3 Web: history and workout detail</title>
+  <desc id="desc">Desktop web layout (R3): sidebar navigation, history list and workout detail side by side.</desc>
+  <style>text { font-family: Roboto, 'Helvetica Neue', Arial, sans-serif; }</style>
+  <rect x="0" y="0" width="1280" height="800" fill="#FAFAFA"/>
+  <rect x="0" y="0" width="232" height="800" fill="#F5F5F5" stroke="none"/>
+  <line x1="232" y1="0" x2="232" y2="800" stroke="#BDBDBD" stroke-width="1"/>
+  <rect x="24" y="24" width="32" height="32" rx="8" fill="#E0E0E0" stroke="none"/>
+  <text x="68" y="47" font-size="20" font-weight="700" fill="#212121">Forma</text>
+  <path d="M32 115L40 108L48 115V124H32Z" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="122" font-size="15" fill="#212121">Overview</text>
+  <rect x="12" y="144" width="208" height="40" rx="20" fill="#E0E0E0" stroke="none"/>
+  <circle cx="40" cy="164" r="8" fill="none" stroke="#212121" stroke-width="2"/>
+  <path d="M40 160V164L43 166" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="170" font-size="15" font-weight="700" fill="#212121">History</text>
+  <rect x="32" y="205" width="16" height="15" rx="2" fill="none" stroke="#212121" stroke-width="2"/>
+  <path d="M32 210H48M37 203V207M43 203V207" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="218" font-size="15" fill="#212121">Programs</text>
+  <path d="M31 257V263M34 254V266M46 254V266M49 257V263M34 260H46" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="266" font-size="15" fill="#212121">Exercises</text>
+  <circle cx="40" cy="308" r="9" fill="none" stroke="#212121" stroke-width="2"/>
+  <path d="M31 308H49M40 299A13 13 0 0 1 40 317A13 13 0 0 1 40 299" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="314" font-size="15" fill="#212121">Public programs</text>
+  <circle cx="40" cy="353" r="4" fill="none" stroke="#212121" stroke-width="2"/>
+  <path d="M33 364A7 6 0 0 1 47 364" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="362" font-size="15" fill="#212121">Settings</text>
+  <text x="24" y="768" font-size="12" fill="#616161">Web is online only</text>
+  <text x="264" y="56" font-size="26" font-weight="700" fill="#212121">History</text>
+  <rect x="264" y="76" width="360" height="40" rx="20" fill="#EEEEEE" stroke="none"/>
+  <circle cx="286" cy="94" r="6" fill="none" stroke="#616161" stroke-width="2"/>
+  <path d="M291 99L296 104" fill="none" stroke="#616161" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="308" y="101" font-size="14" fill="#616161">Search workouts</text>
+  <rect x="264" y="136" width="360" height="72" rx="12" fill="#E0E0E0" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="284" y="166" font-size="16" font-weight="700" fill="#212121">Push A</text>
+  <text x="284" y="188" font-size="13" fill="#616161">Mon 14 Dec · 1 h 05 min · 3 PR</text>
+  <rect x="264" y="220" width="360" height="72" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="284" y="250" font-size="16" font-weight="700" fill="#212121">Skipped: Legs B</text>
+  <text x="284" y="272" font-size="13" fill="#616161">Sat 12 Dec</text>
+  <rect x="264" y="304" width="360" height="72" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="284" y="334" font-size="16" font-weight="700" fill="#212121">Pull B</text>
+  <text x="284" y="356" font-size="13" fill="#616161">Fri 11 Dec · 58 min</text>
+  <rect x="264" y="388" width="360" height="72" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="284" y="418" font-size="16" font-weight="700" fill="#212121">Workout 10 Dec 2026</text>
+  <text x="284" y="440" font-size="13" fill="#616161">Thu 10 Dec · 42 min · 1 PR</text>
+  <line x1="648" y1="24" x2="648" y2="776" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="680" y="56" font-size="26" font-weight="700" fill="#212121">Push A</text>
+  <text x="680" y="82" font-size="14" fill="#616161">PPL 6-day · Week 2 · Mon 14 Dec 2026 · 18:00–19:05</text>
+  <rect x="1120" y="32" width="128" height="40" rx="20.0" fill="#FFFFFF" stroke="#757575" stroke-width="1"/>
+  <path d="M1158 59L1159 55L1169 45L1172 48L1162 58Z" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1196.0" y="57.0" font-size="14" font-weight="600" fill="#212121" text-anchor="middle">Edit</text>
+  <rect x="680" y="104" width="132" height="72" rx="12" fill="#EEEEEE" stroke="none"/>
+  <text x="694" y="130" font-size="12" font-weight="600" fill="#616161">Duration</text>
+  <text x="694" y="158" font-size="20" font-weight="700" fill="#212121">1 h 05 min</text>
+  <rect x="824" y="104" width="132" height="72" rx="12" fill="#EEEEEE" stroke="none"/>
+  <text x="838" y="130" font-size="12" font-weight="600" fill="#616161">Volume</text>
+  <text x="838" y="158" font-size="20" font-weight="700" fill="#212121">8,420 kg</text>
+  <rect x="968" y="104" width="132" height="72" rx="12" fill="#EEEEEE" stroke="none"/>
+  <text x="982" y="130" font-size="12" font-weight="600" fill="#616161">Sets</text>
+  <text x="982" y="158" font-size="20" font-weight="700" fill="#212121">18</text>
+  <rect x="1112" y="104" width="132" height="72" rx="12" fill="#EEEEEE" stroke="none"/>
+  <text x="1126" y="130" font-size="12" font-weight="600" fill="#616161">Records</text>
+  <text x="1126" y="158" font-size="20" font-weight="700" fill="#212121">3</text>
+  <rect x="680" y="196" width="568" height="248" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="700" y="226" font-size="17" font-weight="700" fill="#212121">Bench press</text>
+  <rect x="700" y="240" width="528" height="28" fill="#EEEEEE" stroke="none"/>
+  <text x="716" y="259" font-size="11" font-weight="700" fill="#616161">SET</text>
+  <text x="780" y="259" font-size="11" font-weight="700" fill="#616161">WEIGHT</text>
+  <text x="900" y="259" font-size="11" font-weight="700" fill="#616161">REPS</text>
+  <text x="1000" y="259" font-size="11" font-weight="700" fill="#616161">RPE</text>
+  <text x="1100" y="259" font-size="11" font-weight="700" fill="#616161">RECORD</text>
+  <line x1="700" y1="308" x2="1228" y2="308" stroke="#EEEEEE" stroke-width="1"/>
+  <text x="716" y="294" font-size="14" fill="#212121">W</text>
+  <text x="780" y="294" font-size="14" fill="#212121">40 kg</text>
+  <text x="900" y="294" font-size="14" fill="#212121">10</text>
+  <text x="1000" y="294" font-size="14" fill="#212121">–</text>
+  <text x="1100" y="294" font-size="14" fill="#212121"></text>
+  <line x1="700" y1="348" x2="1228" y2="348" stroke="#EEEEEE" stroke-width="1"/>
+  <text x="716" y="334" font-size="14" fill="#212121">1</text>
+  <text x="780" y="334" font-size="14" fill="#212121">82.5 kg</text>
+  <text x="900" y="334" font-size="14" fill="#212121">8</text>
+  <text x="1000" y="334" font-size="14" fill="#212121">8</text>
+  <text x="1100" y="334" font-size="14" fill="#212121">e1RM, 8-rep</text>
+  <line x1="700" y1="388" x2="1228" y2="388" stroke="#EEEEEE" stroke-width="1"/>
+  <text x="716" y="374" font-size="14" fill="#212121">2</text>
+  <text x="780" y="374" font-size="14" fill="#212121">82.5 kg</text>
+  <text x="900" y="374" font-size="14" fill="#212121">6</text>
+  <text x="1000" y="374" font-size="14" fill="#212121">8.5</text>
+  <text x="1100" y="374" font-size="14" fill="#212121"></text>
+  <line x1="700" y1="428" x2="1228" y2="428" stroke="#EEEEEE" stroke-width="1"/>
+  <text x="716" y="414" font-size="14" fill="#212121">3</text>
+  <text x="780" y="414" font-size="14" fill="#212121">82.5 kg</text>
+  <text x="900" y="414" font-size="14" fill="#212121">6</text>
+  <text x="1000" y="414" font-size="14" fill="#212121">9</text>
+  <text x="1100" y="414" font-size="14" fill="#212121"></text>
+  <rect x="680" y="460" width="568" height="56" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="700" y="494" font-size="16" font-weight="600" fill="#212121">Lateral raise · 3 sets</text>
+  <rect x="680" y="532" width="568" height="56" rx="12" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="700" y="566" font-size="16" font-weight="600" fill="#212121">Triceps pushdown · 4 sets</text>
+  <circle cx="220" cy="120" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="220" y="124" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <circle cx="630" cy="172" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="630" y="176" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <circle cx="1256" cy="52" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="1256" y="56" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+</svg>
