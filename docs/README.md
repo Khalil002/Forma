@@ -4,8 +4,8 @@ Forma is designed through an eight-phase analysis and design process. Each phase
 
 | Phase | Folder | Status |
 |---|---|---|
-| 1. Requirements elicitation and analysis | [01-requirements](01-requirements/requirements.md) | v0.2, in review |
-| 2. Requirements specification (SRS, use cases, acceptance criteria) | 02-specification | Not started |
+| 1. Requirements elicitation and analysis | [01-requirements](01-requirements/requirements.md) | Done |
+| 2. Requirements specification | [SRS](02-specification/srs.md) · [use cases](02-specification/use-cases.md) · [business rules](02-specification/business-rules.md) · [acceptance criteria](02-specification/acceptance-criteria.md) | In review |
 | 3. System analysis and modeling (UML, domain model) | 03-analysis | Not started |
 | 4. Architecture design | 04-architecture | Not started |
 | 5. Database design | 05-database | Not started |
