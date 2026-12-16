@@ -25,6 +25,9 @@ automated test (NFR-13).
   expire after 1 hour. A successful reset revokes all sessions. *Applies to:* ACC-04 · UC-03
 - **BR-ACC-06 (new)** — Signing out deletes all of the user's local data. It is blocked while a workout is in
   progress and warns when unsynced changes exist. *Applies to:* ACC-07 · UC-04
+- **BR-ACC-07 (new)** — Email verification: after registering, the user must confirm their email address through
+  a link before the account can be used. Verification links expire after 24 hours and can be re-sent (at most once
+  per minute). Changing the email address requires verifying the new one. *Applies to:* ACC-01, ACC-11 · UC-01, UC-02
 
 ## Exercises (EX)
 
@@ -91,6 +94,10 @@ automated test (NFR-13).
   A programmed workout is named after its program workout. *Applies to:* LOG-02 · UC-13
 - **BR-LOG-11 (new)** — Workout times are stored in UTC together with the device's time-zone offset at the time,
   and shown in the time zone where the workout happened. *Applies to:* LOG-11
+- **BR-LOG-12 (new)** — Auto-finish: a workout in progress for longer than the auto-finish period (default 12 hours,
+  changeable in settings, or turned off) is finished automatically, as in BR-LOG-08 and BR-PROG-05. Its finish time
+  is the time of its last change, not the moment it was auto-finished. If it has no done sets, it is discarded
+  instead (BR-LOG-04). The user is told the next time they open the app. *Applies to:* LOG-15 · UC-23
 
 ## Rest timer (TIMER)
 
@@ -147,9 +154,9 @@ automated test (NFR-13).
 
 ## Limits (LIM)
 
-- **BR-LIM-01 (new)** — Per program: at most 52 weeks, 14 program workouts per week, 30 exercises per program
-  workout, 20 planned sets per planned exercise. Per workout: at most 50 exercises and 30 sets per exercise.
-  Notes are at most 1000 characters; names at most 80. *Applies to:* PROG-01, LOG-06 · UC-09, UC-10, UC-15
+- **BR-LIM-01 (new)** — Size limits for programs, workouts, notes and names (e.g. maximum weeks per program, sets
+  per exercise) will be set before the public release, based on performance testing. Until then, no limits apply.
+  *Applies to:* PROG-01, LOG-06 · UC-09, UC-10, UC-15
 
 ## Synchronization (SYNC)
 

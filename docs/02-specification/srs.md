@@ -71,7 +71,7 @@ talks to the server directly.
 | Admin (R3–R4) | Moderates public programs and approves trainers | Medium | Weekly |
 
 ### 2.4 Operating environment
-- **Android app:** Android 10 (API 29) or later; phones only (tablets not optimized in R1).
+- **Android app:** built for and tested on Android 16 (API 36, the target SDK); minimum supported version Android 10 (API 29); phones only (tablets not optimized in R1).
 - **Web app (R3):** current and previous major versions of Chrome, Firefox, Safari and Edge; desktop and mobile widths.
 - **Server (R1–R3):** a single Linux machine on a home network, reachable through a secure tunnel; must also run
   unchanged on a small cloud VM (NFR-11).
@@ -102,7 +102,7 @@ talks to the server directly.
 - Program edits can happen on both web and Android, so conflicts are expected and handled (BR-SYNC-03).
 - Live workout logging happens only on Android.
 - Early usage is in the tens to hundreds of users.
-- The server depends on an email delivery service for password reset (to be chosen in Phase 4).
+- The server depends on an email delivery service for email verification and password reset (to be chosen in Phase 4).
 
 ## 3. External interface requirements
 
@@ -124,7 +124,7 @@ talks to the server directly.
 - **SW-01** — The app shall store data in an on-device database that survives app restarts and device reboots. (M, R1, T)
 - **SW-02** — The app shall use the Android notification system for the ongoing rest-timer notification and the
   end-of-rest alert. (M, R1, D)
-- **SW-03** — The server shall send transactional email (password reset) through an external email provider. (M, R1, D)
+- **SW-03** — The server shall send transactional email (email verification, password reset) through an external email provider. (M, R1, D)
 - **SW-04** — The built-in exercise library shall be imported from the selected open data sources by a repeatable
   import process that records source and license for each exercise. (M, R1, I)
 
@@ -143,13 +143,14 @@ detail it. Acceptance criteria are in [acceptance-criteria.md](acceptance-criter
 
 | ID | Requirement | Pri | Rel | Ver | UC / BR |
 |---|---|---|---|---|---|
-| ACC-01 | The system shall let a guest register with email and password. | M | R1 | T | UC-01 · BR-ACC-01 |
+| ACC-01 | The system shall let a guest register with email and password; the account becomes usable after the email is verified. | M | R1 | T | UC-01 · BR-ACC-01, 07 |
 | ACC-02 | Registration shall set weight unit, length unit and language, preselected from the device. | M | R1 | T | UC-01 · BR-ACC-02 |
 | ACC-03 | The system shall let a user sign in and sign out. | M | R1 | T | UC-02, UC-04 · BR-ACC-03, 04 |
 | ACC-04 | The system shall let a user reset a forgotten password through an emailed link. | M | R1 | T | UC-03 · BR-ACC-05 |
 | ACC-05 | The user shall be able to change units and language at any time; stored values shall not change. | M | R1 | T | UC-05 · BR-OWN-04 |
 | ACC-06 | After one successful sign-in, the app shall remain fully usable offline; an expired session shall block only syncing. | M | R1 | T | UC-22 · BR-ACC-03 |
 | ACC-07 | Sign-out shall warn about unsynced changes and remove the user's local data. | M | R1 | T | UC-04 · BR-ACC-06 |
+| ACC-11 | The user shall be able to change their email address, which must be verified again. | S | R1 | T | BR-ACC-07 |
 | ACC-08 | Account deletion | M | R3 | T | BR-OWN-05 |
 | ACC-09 | Data export | M | R3 | T | BR-OWN-06 |
 | ACC-10 | Google and Apple sign-in | W | R6 | – | – |
@@ -170,7 +171,7 @@ detail it. Acceptance criteria are in [acceptance-criteria.md](acceptance-criter
 
 | ID | Requirement | Pri | Rel | Ver | UC / BR |
 |---|---|---|---|---|---|
-| PROG-01 | The user shall be able to create programs made of ordered weeks, program workouts, planned exercises and planned sets. | M | R1 | T | UC-09, UC-10 · BR-LIM-01 |
+| PROG-01 | The user shall be able to create programs made of ordered weeks, program workouts, planned exercises and planned sets. | M | R1 | T | UC-09, UC-10 |
 | PROG-02 | A program shall be either fixed length or repeating. | M | R1 | T | UC-09 · BR-PROG-06 |
 | PROG-03 | A planned set shall have a set type and optional targets matching the exercise's tracking type, including an optional RPE. | M | R1 | T | UC-10 · BR-LOG-07 |
 | PROG-04 | A planned exercise shall have an optional program note shown during the workout. | M | R1 | T | UC-10 · BR-EX-04 |
@@ -206,6 +207,7 @@ detail it. Acceptance criteria are in [acceptance-criteria.md](acceptance-criter
 | LOG-11 | A workout shall record start time, finish time and duration. | M | R1 | T | UC-17 · BR-LOG-11 |
 | LOG-12 | The user shall be able to view workout history, including skipped entries. | M | R1 | T | UC-20 |
 | LOG-13 | The user shall be able to edit and delete finished workouts. | M | R1 | T | UC-20 · BR-PR-08 |
+| LOG-15 | A workout left in progress longer than a configurable period (default 12 hours, can be turned off) shall be finished automatically. | M | R1 | T | UC-23 · BR-LOG-12 |
 | LOG-14 | After finishing, the app shall show a summary with duration, total volume, done sets and PRs hit. | M | R1 | D | UC-17 |
 
 ### 4.5 Rest timer

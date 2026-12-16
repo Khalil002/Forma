@@ -8,7 +8,11 @@ Examples use kg unless stated.
 
 **ACC-01 Register**
 - AC-ACC-01-1: Given I'm online on the sign-up screen, when I submit a valid new email and an allowed password,
-  then my account is created and I land on the home screen signed in.
+  then I see "Check your email" and receive a verification email.
+- AC-ACC-01-5: Given I received the verification email, when I open the link within 24 hours, then my account is
+  verified and the app signs me in and opens the home screen.
+- AC-ACC-01-6: Given my account isn't verified, when I try to sign in, then I'm asked to verify and can re-send the
+  email; given the link is older than 24 hours, then I'm offered a new one.
 - AC-ACC-01-2: Given the password is 7 characters, or is on the common-password list, when I submit, then I see
   the rule that failed and no request is sent for the short one / no account is created for the common one.
 - AC-ACC-01-3: Given `Ana@Example.com` is registered, when I register `ana@example.com`, then I'm told the email is
@@ -88,8 +92,6 @@ Examples use kg unless stated.
 **PROG-01 Program structure**
 - AC-PROG-01-1: When I create a program with 2 weeks, 3 program workouts each and exercises with sets, then the
   structure and order are saved exactly as entered.
-- AC-PROG-01-2: Given a program workout with 30 exercises, when I add another, then I'm told the limit and it is
-  not added.
 
 **PROG-02 Length**
 - AC-PROG-02-1: Given a fixed 4-week program, when I finish or skip its last program workout, then it shows
@@ -191,8 +193,13 @@ Examples use kg unless stated.
 - AC-LOG-09-1: Given 5 done sets, when the app is force-closed and reopened, then the workout opens with all 5 done
   sets and the original start time.
 - AC-LOG-09-2: Given a workout in progress, when the device reboots, then the same holds.
-- AC-LOG-09-3: Given the workout started more than 12 hours ago, when I open the app, then I'm asked to resume,
-  finish or discard it.
+
+**LOG-15 Auto-finish**
+- AC-LOG-15-1: Given default settings and a workout whose last set was done at 19:05, when I open the app the next
+  morning, then the workout is already in history as finished at 19:05 and I see a notice and its summary.
+- AC-LOG-15-2: Given the auto-finish period is set to 4 hours, when 4 hours pass, then the workout is finished.
+- AC-LOG-15-3: Given auto-finish is off, when I open the app 2 days later, then the workout is still in progress.
+- AC-LOG-15-4: Given a forgotten workout with no done sets, when it reaches the period, then it is discarded and I'm told.
 
 **LOG-10 Finish or discard**
 - AC-LOG-10-1: Given 12 done and 3 not-done sets, when I tap Finish, then I'm told 3 sets aren't done; when I

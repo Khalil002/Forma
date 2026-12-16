@@ -49,7 +49,7 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 | Primary actor | Guest |
 | Goal | Create an account and start using the app |
 | Requirements | ACC-01, ACC-02 |
-| Rules | BR-ACC-01, BR-ACC-02, BR-OWN-04 |
+| Rules | BR-ACC-01, BR-ACC-02, BR-ACC-07, BR-OWN-04 |
 | Preconditions | App installed; device online |
 | Trigger | Guest taps "Create account" |
 
@@ -59,18 +59,22 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 2. The guest enters email and password and optionally changes the preselected values.
 3. The guest accepts the terms of use and privacy policy and submits.
 4. The app validates the input locally (BR-ACC-01).
-5. The server creates the account, stores the password hash and returns a session.
-6. The app stores the session, downloads the built-in exercise library and opens the home screen.
+5. The server creates an unverified account, stores the password hash and sends a verification email (BR-ACC-07).
+6. The app shows "Check your email", with options to re-send the email or change the address.
+7. The guest opens the link; the server marks the email as verified.
+8. The app detects the verification (or the guest taps "I've verified"), receives a session, downloads the built-in
+   exercise library and opens the home screen.
 
 **Alternate flows**
-- 6a. The library download is interrupted: the app opens the home screen and retries in the background (UC-22).
+- 7a. The link has expired: the page offers to send a new one.
+- 8a. The library download is interrupted: the app opens the home screen and retries in the background (UC-22).
 
 **Exceptions**
 - 4a. Invalid email or password: the app highlights the field and explains the rule; nothing is sent.
 - 5a. Email already registered: the server rejects; the app offers "Sign in" and "Reset password".
 - 5b. Device offline or server unreachable: the app says a connection is required and keeps the form filled.
 
-**Postconditions**: an account exists; the user is signed in on this device; preferences are saved.
+**Postconditions**: a verified account exists; the user is signed in on this device; preferences are saved.
 
 ---
 
@@ -80,7 +84,7 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 |---|---|
 | Primary actor | Guest |
 | Requirements | ACC-03, ACC-06 |
-| Rules | BR-ACC-03, BR-ACC-04 |
+| Rules | BR-ACC-03, BR-ACC-04, BR-ACC-07 |
 | Preconditions | Account exists; device online |
 | Trigger | Guest taps "Sign in" |
 
@@ -95,6 +99,7 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 
 **Exceptions**
 - 2a. Wrong email or password: a generic "email or password is incorrect" message (no hint which one).
+- 2c. Email not verified yet: the app shows "Check your email" with a re-send option (BR-ACC-07).
 - 2b. Too many failed attempts: sign-in for that account is blocked for 15 minutes (BR-ACC-04).
 - 1a. Offline: the app says a connection is required.
 
@@ -239,7 +244,7 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 |---|---|
 | Primary actor | Lifter |
 | Requirements | PROG-01, PROG-02, PROG-07, PROG-08 |
-| Rules | BR-PROG-07, BR-LIM-01 |
+| Rules | BR-PROG-07 |
 | Trigger | Lifter taps "Create program" |
 
 **Main flow**
@@ -262,7 +267,7 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 |---|---|
 | Primary actor | Lifter |
 | Requirements | PROG-03, PROG-04, PROG-05, PROG-06 |
-| Rules | BR-PROG-01, BR-PROG-08, BR-PROG-09, BR-LIM-01 |
+| Rules | BR-PROG-01, BR-PROG-08, BR-PROG-09 |
 | Trigger | Lifter opens a program in the editor |
 
 **Main flow**
@@ -279,9 +284,6 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
   the following one (BR-PROG-09).
 - 1c. Delete program: the program is removed from the program list; finished workouts keep their data and show
   the program's name (BR-PROG-08).
-
-**Exceptions**
-- A limit in BR-LIM-01 is reached: the app explains the limit and does not add the item.
 
 ---
 
@@ -561,8 +563,8 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 | | |
 |---|---|
 | Primary actor | Lifter |
-| Requirements | LOG-09 |
-| Rules | NFR-01 |
+| Requirements | LOG-09, LOG-15 |
+| Rules | NFR-01, BR-LOG-12 |
 | Preconditions | A workout was in progress when the app was closed, killed or the device restarted |
 | Trigger | Lifter opens the app |
 
@@ -571,5 +573,7 @@ Actor "Lifter" means any signed-in user; trainers and admins (R4) inherit every 
 2. Elapsed time continues from the original start time.
 
 **Alternate flows**
-- 1a. The workout started more than 12 hours ago: the app asks whether to resume, finish it now (UC-17) or
-  discard it (UC-18).
+- 1a. The workout has been in progress longer than the auto-finish period (default 12 hours): it has already been
+  finished automatically, or discarded if it had no done sets (BR-LOG-12). The app shows a notice and the workout
+  summary instead of the workout screen.
+- 1b. Auto-finish is turned off: the workout opens as in the main flow, however long ago it started.
