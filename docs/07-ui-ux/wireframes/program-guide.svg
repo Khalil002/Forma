@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 800" width="360" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">SCR-22 Program guide</title>
+  <desc id="desc">First-program guide, page 1 of 3, explaining weeks and workouts.</desc>
+  <style>text { font-family: Roboto, 'Helvetica Neue', Arial, sans-serif; }</style>
+  <rect x="0" y="0" width="360" height="800" fill="#FAFAFA"/>
+  <rect x="0" y="0" width="360" height="24" fill="#FFFFFF" stroke="none"/>
+  <text x="16" y="17" font-size="12" font-weight="500" fill="#212121">9:41</text>
+  <rect x="308" y="8" width="14" height="9" fill="#616161" stroke="none"/>
+  <rect x="328" y="7" width="18" height="10" rx="2" fill="none" stroke="#616161" stroke-width="1"/>
+  <rect x="330" y="9" width="11" height="6" fill="#616161" stroke="none"/>
+  <rect x="0" y="24" width="360" height="56" fill="#FFFFFF" stroke="none"/>
+  <line x1="0" y1="80" x2="360" y2="80" stroke="#BDBDBD" stroke-width="1"/>
+  <path d="M18 46L30 58M30 46L18 58" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" y="59" font-size="18" font-weight="600" fill="#212121">How programs work</text>
+  <rect x="16" y="104" width="328" height="240" rx="16" fill="#EEEEEE" stroke="none"/>
+  <rect x="40" y="128" width="280" height="36" rx="8" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="56" y="151" font-size="13" font-weight="600" fill="#212121">Program: PPL 6-day</text>
+  <rect x="40" y="180" width="136" height="140" rx="8" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="52" y="200" font-size="12" font-weight="700" fill="#212121">Week 1</text>
+  <rect x="50" y="210" width="116" height="26" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="60" y="228" font-size="12" fill="#212121">1. Push A</text>
+  <rect x="50" y="244" width="116" height="26" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="60" y="262" font-size="12" fill="#212121">2. Pull A</text>
+  <rect x="50" y="278" width="116" height="26" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="60" y="296" font-size="12" fill="#212121">3. Legs A</text>
+  <rect x="184" y="180" width="136" height="140" rx="8" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="196" y="200" font-size="12" font-weight="700" fill="#212121">Week 2</text>
+  <rect x="194" y="210" width="116" height="26" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="204" y="228" font-size="12" fill="#212121">1. Push A</text>
+  <rect x="194" y="244" width="116" height="26" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="204" y="262" font-size="12" fill="#212121">2. Pull A</text>
+  <rect x="194" y="278" width="116" height="26" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="204" y="296" font-size="12" fill="#212121">3. Legs A</text>
+  <text x="16" y="384" font-size="22" font-weight="700" fill="#212121">A program is a sequence,</text>
+  <text x="16" y="412" font-size="22" font-weight="700" fill="#212121">not a calendar</text>
+  <text x="16" y="444" font-size="15" fill="#616161">Weeks hold workouts in order. Forma always</text>
+  <text x="16" y="466" font-size="15" fill="#616161">suggests the next one, however many days</text>
+  <text x="16" y="488" font-size="15" fill="#616161">pass. Skip a workout to move past it.</text>
+  <text x="16" y="540" font-size="13" font-weight="500" fill="#616161">Next pages: sets and targets · rest times</text>
+  <circle cx="156" cy="640" r="5" fill="#424242" stroke="none" stroke-width="1"/>
+  <circle cx="180" cy="640" r="5" fill="#E0E0E0" stroke="none" stroke-width="1"/>
+  <circle cx="204" cy="640" r="5" fill="#E0E0E0" stroke="none" stroke-width="1"/>
+  <text x="91.0" y="725.0" font-size="14" font-weight="600" fill="#212121" text-anchor="middle">Skip guide</text>
+  <rect x="194" y="696" width="150" height="48" rx="24.0" fill="#424242" stroke="none"/>
+  <text x="269.0" y="725.0" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Next</text>
+  <circle cx="340" cy="120" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="340" y="124" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <circle cx="180" cy="664" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="180" y="668" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+</svg>

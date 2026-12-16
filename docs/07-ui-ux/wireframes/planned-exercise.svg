@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 800" width="360" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">SCR-24 Planned exercise</title>
+  <desc id="desc">Planned exercise editor: planned sets table, rest override, program note.</desc>
+  <style>text { font-family: Roboto, 'Helvetica Neue', Arial, sans-serif; }</style>
+  <rect x="0" y="0" width="360" height="800" fill="#FAFAFA"/>
+  <rect x="0" y="0" width="360" height="24" fill="#FFFFFF" stroke="none"/>
+  <text x="16" y="17" font-size="12" font-weight="500" fill="#212121">9:41</text>
+  <rect x="308" y="8" width="14" height="9" fill="#616161" stroke="none"/>
+  <rect x="328" y="7" width="18" height="10" rx="2" fill="none" stroke="#616161" stroke-width="1"/>
+  <rect x="330" y="9" width="11" height="6" fill="#616161" stroke="none"/>
+  <rect x="0" y="24" width="360" height="56" fill="#FFFFFF" stroke="none"/>
+  <line x1="0" y1="80" x2="360" y2="80" stroke="#BDBDBD" stroke-width="1"/>
+  <path d="M32 52H17M23 46L17 52L23 58" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" y="49" font-size="18" font-weight="600" fill="#212121">Bench press</text>
+  <text x="56" y="67" font-size="12" fill="#616161">Push A · Week 2</text>
+  <circle cx="336" cy="46" r="1.8" fill="#212121" stroke="none" stroke-width="1"/>
+  <circle cx="336" cy="52" r="1.8" fill="#212121" stroke="none" stroke-width="1"/>
+  <circle cx="336" cy="58" r="1.8" fill="#212121" stroke="none" stroke-width="1"/>
+  <path d="M289 49H302M298 45L302 49L298 53M303 56H290M294 52L290 56L294 60" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="92" width="117" height="32" rx="8" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="28" y="113.0" font-size="13" fill="#212121">Weight + reps</text>
+  <rect x="140" y="92" width="74" height="32" rx="8" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="152" y="113.0" font-size="13" fill="#212121">Barbell</text>
+  <text x="16" y="152" font-size="16" font-weight="700" fill="#212121">Planned sets</text>
+  <rect x="16" y="164" width="328" height="28" fill="#EEEEEE" stroke="none"/>
+  <text x="28" y="183" font-size="11" font-weight="700" fill="#616161">SET</text>
+  <text x="84" y="183" font-size="11" font-weight="700" fill="#616161">TYPE</text>
+  <text x="166" y="183" font-size="11" font-weight="700" fill="#616161">REPS</text>
+  <text x="226" y="183" font-size="11" font-weight="700" fill="#616161">KG</text>
+  <text x="290" y="183" font-size="11" font-weight="700" fill="#616161">RPE</text>
+  <line x1="16" y1="240" x2="344" y2="240" stroke="#EEEEEE" stroke-width="1"/>
+  <rect x="22" y="202" width="28" height="28" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="36" y="221" font-size="13" font-weight="700" fill="#212121" text-anchor="middle">W</text>
+  <text x="84" y="221" font-size="13" fill="#212121">Warm-up</text>
+  <rect x="160" y="198" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="186.0" y="221" font-size="14" fill="#212121" text-anchor="middle">10</text>
+  <rect x="220" y="198" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="246.0" y="221" font-size="14" fill="#212121" text-anchor="middle">40</text>
+  <rect x="284" y="198" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="306.0" y="221" font-size="14" fill="#212121" text-anchor="middle">–</text>
+  <circle cx="339" cy="211" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="216" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="221" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="211" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="216" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="221" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <line x1="16" y1="288" x2="344" y2="288" stroke="#EEEEEE" stroke-width="1"/>
+  <rect x="22" y="250" width="28" height="28" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="36" y="269" font-size="13" font-weight="700" fill="#212121" text-anchor="middle">1</text>
+  <text x="84" y="269" font-size="13" fill="#212121">Working</text>
+  <rect x="160" y="246" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="186.0" y="269" font-size="14" fill="#212121" text-anchor="middle">6–8</text>
+  <rect x="220" y="246" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="246.0" y="269" font-size="14" fill="#212121" text-anchor="middle">80</text>
+  <rect x="284" y="246" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="306.0" y="269" font-size="14" fill="#212121" text-anchor="middle">8</text>
+  <circle cx="339" cy="259" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="264" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="269" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="259" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="264" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="269" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <line x1="16" y1="336" x2="344" y2="336" stroke="#EEEEEE" stroke-width="1"/>
+  <rect x="22" y="298" width="28" height="28" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="36" y="317" font-size="13" font-weight="700" fill="#212121" text-anchor="middle">2</text>
+  <text x="84" y="317" font-size="13" fill="#212121">Working</text>
+  <rect x="160" y="294" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="186.0" y="317" font-size="14" fill="#212121" text-anchor="middle">6–8</text>
+  <rect x="220" y="294" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="246.0" y="317" font-size="14" fill="#212121" text-anchor="middle">80</text>
+  <rect x="284" y="294" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="306.0" y="317" font-size="14" fill="#212121" text-anchor="middle">8</text>
+  <circle cx="339" cy="307" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="312" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="317" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="307" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="312" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="317" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <line x1="16" y1="384" x2="344" y2="384" stroke="#EEEEEE" stroke-width="1"/>
+  <rect x="22" y="346" width="28" height="28" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="36" y="365" font-size="13" font-weight="700" fill="#212121" text-anchor="middle">3</text>
+  <text x="84" y="365" font-size="13" fill="#212121">Working</text>
+  <rect x="160" y="342" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="186.0" y="365" font-size="14" fill="#212121" text-anchor="middle">6–8</text>
+  <rect x="220" y="342" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="246.0" y="365" font-size="14" fill="#212121" text-anchor="middle">80</text>
+  <rect x="284" y="342" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="306.0" y="365" font-size="14" fill="#212121" text-anchor="middle">8.5</text>
+  <circle cx="339" cy="355" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="360" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="365" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="355" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="360" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="365" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <line x1="16" y1="432" x2="344" y2="432" stroke="#EEEEEE" stroke-width="1"/>
+  <rect x="22" y="394" width="28" height="28" rx="6" fill="#E0E0E0" stroke="none"/>
+  <text x="36" y="413" font-size="13" font-weight="700" fill="#212121" text-anchor="middle">4</text>
+  <text x="84" y="413" font-size="13" fill="#212121">Drop</text>
+  <rect x="160" y="390" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="186.0" y="413" font-size="14" fill="#212121" text-anchor="middle">10–12</text>
+  <rect x="220" y="390" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="246.0" y="413" font-size="14" fill="#212121" text-anchor="middle">60</text>
+  <rect x="284" y="390" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="306.0" y="413" font-size="14" fill="#212121" text-anchor="middle">–</text>
+  <circle cx="339" cy="403" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="408" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="339" cy="413" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="403" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="408" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="345" cy="413" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <path d="M45 449V463M38 456H52" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="88.0" y="461.0" font-size="14" font-weight="600" fill="#212121" text-anchor="middle">Add set</text>
+  <line x1="16" y1="484" x2="344" y2="484" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="16" y="516" font-size="15" font-weight="600" fill="#212121">Rest after each set</text>
+  <text x="16" y="536" font-size="12" fill="#616161">Override the program default (2:00)</text>
+  <rect x="292" y="500" width="52" height="32" rx="16" fill="#424242" stroke="none"/>
+  <circle cx="328" cy="516" r="12" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+  <rect x="16" y="552" width="328" height="48" rx="24" fill="#FFFFFF" stroke="#757575" stroke-width="1"/>
+  <text x="48" y="582" font-size="14" font-weight="600" fill="#212121" text-anchor="middle">−15 s</text>
+  <text x="180" y="583" font-size="18" font-weight="700" fill="#212121" text-anchor="middle">1:30</text>
+  <text x="312" y="582" font-size="14" font-weight="600" fill="#212121" text-anchor="middle">+15 s</text>
+  <line x1="88" y1="560" x2="88" y2="592" stroke="#BDBDBD" stroke-width="1"/>
+  <line x1="272" y1="560" x2="272" y2="592" stroke="#BDBDBD" stroke-width="1"/>
+  <rect x="16" y="628" width="328" height="72" rx="6" fill="#FFFFFF" stroke="#757575" stroke-width="1"/>
+  <rect x="26" y="621" width="261.5" height="14" fill="#FFFFFF" stroke="none"/>
+  <text x="30" y="632" font-size="11" font-weight="500" fill="#616161">Program note (shown during the workout)</text>
+  <text x="32" y="670.0" font-size="16" fill="#212121">Pause 1 s on the chest.</text>
+  <text x="16" y="718" font-size="12" fill="#616161">Shown after your personal note for this exercise.</text>
+  <path d="M101 759H115M105 759V756H111V759M103 759L104 772H112L113 759" fill="none" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="192.0" y="769.0" font-size="14" font-weight="600" fill="#212121" text-anchor="middle">Remove from Push A</text>
+  <circle cx="340" cy="152" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="340" y="156" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <circle cx="60" cy="204" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="60" y="208" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <circle cx="340" cy="520" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="340" y="524" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <circle cx="340" cy="640" r="10" fill="#000000" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="340" y="644" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+</svg>
