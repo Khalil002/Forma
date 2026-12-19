@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma: clickable wireframe prototype</title>
+<style>
+  :root { --bg:#F6F7F9; --surface:#FFFFFF; --text:#151A21; --muted:#525C69; --primary:#0A6E63; --pcont:#CDEEE8;
+          --outline:#7B8593; --divider:#DCE1E7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, Roboto, "Helvetica Neue", Arial, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:12px 20px; background:var(--surface); border-bottom:1px solid var(--divider); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  main { display:grid; grid-template-columns: 260px 1fr 300px; gap:20px; padding:20px; align-items:start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  aside, section.info { background:var(--surface); border:1px solid var(--divider); border-radius:16px; padding:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px; }
+  button { font:inherit; cursor:pointer; }
+  .flow, .scr { display:block; width:100%; text-align:left; background:none; border:1px solid transparent; border-radius:10px; padding:8px 10px; color:var(--text); min-height:40px; }
+  .flow:hover, .scr:hover, .flow:focus-visible, .scr:focus-visible { border-color:var(--outline); outline:none; }
+  .scr.current { background:var(--pcont); }
+  .flow small { display:block; color:var(--muted); font-size:12px; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .toolbar button { border:1px solid var(--outline); background:var(--surface); border-radius:999px; padding:8px 14px; min-height:40px; }
+  .toolbar button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  .device { position:relative; border:10px solid #151A21; border-radius:36px; background:#151A21; overflow:hidden; box-shadow:0 8px 24px rgba(21,26,33,.16); }
+  .device.web { border-radius:12px; border-width:8px; }
+  .device img { display:block; width:100%; height:auto; }
+  .hs { position:absolute; display:block; border:0; background:transparent; border-radius:6px; padding:0; }
+  .hs:focus-visible { outline:3px solid var(--primary); outline-offset:1px; }
+  .show .hs, .flash .hs { background:rgba(10,110,99,.22); box-shadow: inset 0 0 0 2px rgba(10,110,99,.85); }
+  .dialog-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:24px; }
+  .dialog-backdrop.open { display:flex; }
+  .dialog { background:var(--surface); border-radius:24px; padding:20px; width:100%; }
+  .dialog h3 { margin:0 0 8px; font-size:18px; }
+  .dialog p { margin:0 0 16px; color:var(--muted); font-size:14px; line-height:20px; }
+  .dialog .actions { display:flex; justify-content:flex-end; gap:8px; }
+  .dialog .actions button { border:0; background:none; color:var(--primary); font-weight:600; padding:10px 12px; min-height:44px; border-radius:999px; }
+  .dialog .actions button.main { background:var(--primary); color:#fff; }
+  .info h3 { margin:0 0 4px; font-size:16px; }
+  .info .id { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .info ul { padding-left:18px; margin:8px 0; font-size:14px; line-height:20px; }
+  .info a { color:var(--primary); }
+  .steps { font-size:13px; color:var(--muted); line-height:19px; }
+  kbd { border:1px solid var(--outline); border-radius:4px; padding:0 4px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Forma prototype</h1>
+  <p>Low-fidelity wireframes linked with hotspots. Click inside the phone; clicking an empty area flashes the hotspots.
+     Keys: <kbd>H</kbd> show hotspots, <kbd>Backspace</kbd> back.</p>
+</header>
+<main>
+  <aside aria-label="Flows and screens">
+    <h2>Flows</h2>
+    <div id="flows"></div>
+    <h2 style="margin-top:16px">All screens</h2>
+    <div id="screens"></div>
+  </aside>
+  <div class="stage">
+    <div class="toolbar">
+      <button id="back" type="button">Back</button>
+      <button id="toggle" type="button" aria-pressed="false">Show hotspots</button>
+      <button id="restart" type="button">Restart</button>
+    </div>
+    <div id="device" class="device" style="width:380px">
+      <img id="screen" alt="">
+      <div id="hotspots"></div>
+      <div id="dialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+        <div class="dialog"><h3 id="dlg-title"></h3><p id="dlg-body"></p><div class="actions" id="dlg-actions"></div></div>
+      </div>
+    </div>
+  </div>
+  <section class="info" aria-live="polite">
+    <h2>Current screen</h2>
+    <h3 id="info-title"></h3>
+    <div class="id" id="info-id"></div>
+    <div id="info-links"></div>
+    <h2 style="margin-top:16px">Hotspots on this screen</h2>
+    <ul id="info-hotspots"></ul>
+    <h2 style="margin-top:16px">Flow steps</h2>
+    <div class="steps" id="info-flow">Pick a flow on the left, or click through freely.</div>
+  </section>
+</main>
+<script>
+const SCREENS = {
+ "welcome": {
+  "id": "SCR-01",
+  "title": "SCR-01 Welcome",
+  "file": "../wireframes/welcome.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-01-welcome"
+ },
+ "register": {
+  "id": "SCR-02",
+  "title": "SCR-02 Create account",
+  "file": "../wireframes/register.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-02-create-account"
+ },
+ "verify-email": {
+  "id": "SCR-03",
+  "title": "SCR-03 Verify email",
+  "file": "../wireframes/verify-email.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-03-verify-email"
+ },
+ "home-today": {
+  "id": "SCR-10",
+  "title": "SCR-10 Today",
+  "file": "../wireframes/home-today.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-10-today"
+ },
+ "program-list": {
+  "id": "SCR-20",
+  "title": "SCR-20 Programs",
+  "file": "../wireframes/program-list.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-20-programs"
+ },
+ "program-guide": {
+  "id": "SCR-22",
+  "title": "SCR-22 Program guide",
+  "file": "../wireframes/program-guide.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-22-program-guide"
+ },
+ "program-editor": {
+  "id": "SCR-23",
+  "title": "SCR-23 Program editor",
+  "file": "../wireframes/program-editor.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-23-program-editor"
+ },
+ "planned-exercise": {
+  "id": "SCR-24",
+  "title": "SCR-24 Planned exercise",
+  "file": "../wireframes/planned-exercise.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-24-planned-exercise"
+ },
+ "exercise-library": {
+  "id": "SCR-30",
+  "title": "SCR-30 Exercises",
+  "file": "../wireframes/exercise-library.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-30-exercises"
+ },
+ "exercise-detail": {
+  "id": "SCR-31",
+  "title": "SCR-31 Exercise detail",
+  "file": "../wireframes/exercise-detail.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-31-exercise-detail"
+ },
+ "active-workout": {
+  "id": "SCR-40",
+  "title": "SCR-40 Active workout",
+  "file": "../wireframes/active-workout.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-40-active-workout"
+ },
+ "rest-timer": {
+  "id": "SCR-41",
+  "title": "SCR-41 Rest timer",
+  "file": "../wireframes/rest-timer.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-41-rest-timer"
+ },
+ "workout-summary": {
+  "id": "SCR-43",
+  "title": "SCR-43 Workout summary",
+  "file": "../wireframes/workout-summary.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-43-workout-summary"
+ },
+ "history-list": {
+  "id": "SCR-50",
+  "title": "SCR-50 History",
+  "file": "../wireframes/history-list.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-50-history"
+ },
+ "workout-detail": {
+  "id": "SCR-51",
+  "title": "SCR-51 Workout detail (edit mode)",
+  "file": "../wireframes/workout-detail.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-51-workout-detail-edit-mode"
+ },
+ "settings": {
+  "id": "SCR-60",
+  "title": "SCR-60 Profile and settings",
+  "file": "../wireframes/settings.svg",
+  "w": 360,
+  "h": 800,
+  "anchor": "scr-60-profile-and-settings"
+ },
+ "web-history-r3": {
+  "id": "WSCR-03",
+  "title": "WSCR-03 Web history and workout detail (R3)",
+  "file": "../wireframes/web-history-r3.svg",
+  "w": 1280,
+  "h": 800,
+  "anchor": "r3-web-history-and-workout-detail"
+ }
+};
+const HOTSPOTS = {
+ "welcome": [
+  {
+   "x": 16,
+   "y": 636,
+   "w": 328,
+   "h": 48,
+   "to": "register",
+   "label": "Create account"
+  },
+  {
+   "x": 16,
+   "y": 696,
+   "w": 328,
+   "h": 48,
+   "to": "home-today",
+   "label": "Sign in (signed-in shortcut)"
+  }
+ ],
+ "register": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "welcome",
+   "label": "Back"
+  },
+  {
+   "x": 16,
+   "y": 720,
+   "w": 328,
+   "h": 48,
+   "to": "verify-email",
+   "label": "Create account"
+  }
+ ],
+ "verify-email": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "register",
+   "label": "Back"
+  },
+  {
+   "x": 16,
+   "y": 420,
+   "w": 328,
+   "h": 48,
+   "to": "home-today",
+   "label": "I've verified"
+  }
+ ],
+ "home-today": [
+  {
+   "x": 234,
+   "y": 36,
+   "w": 112,
+   "h": 32,
+   "to": "settings",
+   "label": "Sync status (opens Profile sync card)"
+  },
+  {
+   "x": 16,
+   "y": 92,
+   "w": 328,
+   "h": 40,
+   "to": "program-editor",
+   "label": "Open active program"
+  },
+  {
+   "x": 32,
+   "y": 332,
+   "w": 176,
+   "h": 44,
+   "to": "active-workout",
+   "label": "Start workout"
+  },
+  {
+   "x": 216,
+   "y": 332,
+   "w": 56,
+   "h": 44,
+   "to": "dlg:DLG-01",
+   "label": "Skip (confirm dialog DLG-01)"
+  },
+  {
+   "x": 16,
+   "y": 408,
+   "w": 328,
+   "h": 48,
+   "to": "active-workout",
+   "label": "Start empty workout"
+  },
+  {
+   "x": 296,
+   "y": 476,
+   "w": 56,
+   "h": 24,
+   "to": "history-list",
+   "label": "See all history"
+  },
+  {
+   "x": 16,
+   "y": 504,
+   "w": 328,
+   "h": 76,
+   "to": "workout-detail",
+   "label": "Open last workout"
+  },
+  {
+   "x": 72,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "program-list",
+   "label": "Programs tab"
+  },
+  {
+   "x": 144,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "history-list",
+   "label": "History tab"
+  },
+  {
+   "x": 216,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "exercise-library",
+   "label": "Exercises tab"
+  },
+  {
+   "x": 288,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "settings",
+   "label": "Profile tab"
+  }
+ ],
+ "program-list": [
+  {
+   "x": 312,
+   "y": 32,
+   "w": 40,
+   "h": 40,
+   "to": "program-guide",
+   "label": "Show guide"
+  },
+  {
+   "x": 16,
+   "y": 96,
+   "w": 328,
+   "h": 112,
+   "to": "program-editor",
+   "label": "Open PPL 6-day"
+  },
+  {
+   "x": 16,
+   "y": 220,
+   "w": 328,
+   "h": 88,
+   "to": "program-editor",
+   "label": "Open Upper / Lower"
+  },
+  {
+   "x": 180,
+   "y": 640,
+   "w": 164,
+   "h": 56,
+   "to": "program-guide",
+   "label": "New program (first time opens guide)"
+  },
+  {
+   "x": 0,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "home-today",
+   "label": "Today tab"
+  },
+  {
+   "x": 144,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "history-list",
+   "label": "History tab"
+  },
+  {
+   "x": 216,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "exercise-library",
+   "label": "Exercises tab"
+  },
+  {
+   "x": 288,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "settings",
+   "label": "Profile tab"
+  }
+ ],
+ "program-guide": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "program-list",
+   "label": "Close guide"
+  },
+  {
+   "x": 194,
+   "y": 696,
+   "w": 150,
+   "h": 48,
+   "to": "program-editor",
+   "label": "Next (continues to program setup)"
+  },
+  {
+   "x": 16,
+   "y": 696,
+   "w": 150,
+   "h": 48,
+   "to": "program-editor",
+   "label": "Skip guide"
+  }
+ ],
+ "program-editor": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "program-list",
+   "label": "Back to programs"
+  },
+  {
+   "x": 272,
+   "y": 32,
+   "w": 40,
+   "h": 40,
+   "to": "program-guide",
+   "label": "Show guide"
+  },
+  {
+   "x": 16,
+   "y": 306,
+   "w": 328,
+   "h": 44,
+   "to": "planned-exercise",
+   "label": "Edit Bench press"
+  },
+  {
+   "x": 16,
+   "y": 350,
+   "w": 328,
+   "h": 44,
+   "to": "planned-exercise",
+   "label": "Edit Overhead press"
+  },
+  {
+   "x": 16,
+   "y": 394,
+   "w": 328,
+   "h": 44,
+   "to": "planned-exercise",
+   "label": "Edit Lateral raise"
+  },
+  {
+   "x": 16,
+   "y": 438,
+   "w": 328,
+   "h": 44,
+   "to": "planned-exercise",
+   "label": "Edit Triceps pushdown"
+  },
+  {
+   "x": 32,
+   "y": 480,
+   "w": 140,
+   "h": 32,
+   "to": "exercise-library",
+   "label": "Add exercise (picker mode)"
+  }
+ ],
+ "planned-exercise": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "program-editor",
+   "label": "Back to program"
+  }
+ ],
+ "exercise-library": [
+  {
+   "x": 272,
+   "y": 32,
+   "w": 40,
+   "h": 40,
+   "to": "exercise-detail",
+   "label": "Create custom exercise (form)"
+  },
+  {
+   "x": 16,
+   "y": 224,
+   "w": 328,
+   "h": 72,
+   "to": "exercise-detail",
+   "label": "Open Bench press"
+  },
+  {
+   "x": 16,
+   "y": 296,
+   "w": 328,
+   "h": 72,
+   "to": "exercise-detail",
+   "label": "Open Cable fly"
+  },
+  {
+   "x": 16,
+   "y": 368,
+   "w": 328,
+   "h": 72,
+   "to": "exercise-detail",
+   "label": "Open Incline dumbbell press"
+  },
+  {
+   "x": 16,
+   "y": 440,
+   "w": 328,
+   "h": 72,
+   "to": "exercise-detail",
+   "label": "Open Landmine press"
+  },
+  {
+   "x": 16,
+   "y": 512,
+   "w": 328,
+   "h": 72,
+   "to": "exercise-detail",
+   "label": "Open Push-up"
+  },
+  {
+   "x": 0,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "home-today",
+   "label": "Today tab"
+  },
+  {
+   "x": 72,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "program-list",
+   "label": "Programs tab"
+  },
+  {
+   "x": 144,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "history-list",
+   "label": "History tab"
+  },
+  {
+   "x": 288,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "settings",
+   "label": "Profile tab"
+  }
+ ],
+ "exercise-detail": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "exercise-library",
+   "label": "Back to library"
+  },
+  {
+   "x": 16,
+   "y": 392,
+   "w": 104,
+   "h": 84,
+   "to": "workout-detail",
+   "label": "Open workout of Max weight record"
+  },
+  {
+   "x": 128,
+   "y": 392,
+   "w": 104,
+   "h": 84,
+   "to": "workout-detail",
+   "label": "Open workout of e1RM record"
+  },
+  {
+   "x": 240,
+   "y": 392,
+   "w": 104,
+   "h": 84,
+   "to": "workout-detail",
+   "label": "Open workout of Best volume record"
+  }
+ ],
+ "active-workout": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 52,
+   "h": 56,
+   "to": "home-today",
+   "label": "Minimise workout (keeps it running)"
+  },
+  {
+   "x": 192,
+   "y": 32,
+   "w": 40,
+   "h": 40,
+   "to": "rest-timer",
+   "label": "Rest timer"
+  },
+  {
+   "x": 268,
+   "y": 36,
+   "w": 80,
+   "h": 36,
+   "to": "dlg:DLG-02",
+   "label": "Finish (confirm dialog DLG-02)"
+  },
+  {
+   "x": 16,
+   "y": 664,
+   "w": 328,
+   "h": 44,
+   "to": "exercise-library",
+   "label": "Add exercise (picker)"
+  },
+  {
+   "x": 0,
+   "y": 724,
+   "w": 150,
+   "h": 76,
+   "to": "rest-timer",
+   "label": "Expand rest timer"
+  }
+ ],
+ "rest-timer": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 360,
+   "h": 280,
+   "to": "active-workout",
+   "label": "Tap outside to collapse"
+  },
+  {
+   "x": 304,
+   "y": 312,
+   "w": 48,
+   "h": 48,
+   "to": "active-workout",
+   "label": "Collapse"
+  },
+  {
+   "x": 110,
+   "y": 666,
+   "w": 140,
+   "h": 40,
+   "to": "active-workout",
+   "label": "Skip rest"
+  }
+ ],
+ "workout-summary": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 56,
+   "h": 56,
+   "to": "home-today",
+   "label": "Close"
+  },
+  {
+   "x": 188,
+   "y": 720,
+   "w": 156,
+   "h": 48,
+   "to": "home-today",
+   "label": "Done"
+  },
+  {
+   "x": 16,
+   "y": 720,
+   "w": 156,
+   "h": 48,
+   "to": "workout-detail",
+   "label": "Add note (opens workout)"
+  }
+ ],
+ "history-list": [
+  {
+   "x": 16,
+   "y": 120,
+   "w": 328,
+   "h": 104,
+   "to": "workout-detail",
+   "label": "Open Push A"
+  },
+  {
+   "x": 16,
+   "y": 308,
+   "w": 328,
+   "h": 104,
+   "to": "workout-detail",
+   "label": "Open Pull B"
+  },
+  {
+   "x": 16,
+   "y": 424,
+   "w": 328,
+   "h": 104,
+   "to": "workout-detail",
+   "label": "Open Workout 10 Dec 2026"
+  },
+  {
+   "x": 0,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "home-today",
+   "label": "Today tab"
+  },
+  {
+   "x": 72,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "program-list",
+   "label": "Programs tab"
+  },
+  {
+   "x": 216,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "exercise-library",
+   "label": "Exercises tab"
+  },
+  {
+   "x": 288,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "settings",
+   "label": "Profile tab"
+  }
+ ],
+ "workout-detail": [
+  {
+   "x": 0,
+   "y": 24,
+   "w": 80,
+   "h": 56,
+   "to": "history-list",
+   "label": "Cancel edit"
+  },
+  {
+   "x": 268,
+   "y": 36,
+   "w": 80,
+   "h": 36,
+   "to": "history-list",
+   "label": "Save"
+  }
+ ],
+ "settings": [
+  {
+   "x": 0,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "home-today",
+   "label": "Today tab"
+  },
+  {
+   "x": 72,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "program-list",
+   "label": "Programs tab"
+  },
+  {
+   "x": 144,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "history-list",
+   "label": "History tab"
+  },
+  {
+   "x": 216,
+   "y": 720,
+   "w": 72,
+   "h": 80,
+   "to": "exercise-library",
+   "label": "Exercises tab"
+  }
+ ],
+ "web-history-r3": []
+};
+const DIALOGS = {
+  'DLG-01': { title: 'Skip Pull A?', body: 'It is recorded in History and Legs A becomes your next workout.',
+              actions: [['Cancel', null], ['Skip workout', 'home-today']] },
+  'DLG-02': { title: 'Finish workout?', body: '2 sets are not done and will be removed.',
+              actions: [['Keep logging', null], ['Finish', 'workout-summary']] }
+};
+const FLOWS = [
+  { id: 'F1', name: 'Onboarding and verification', path: ['welcome', 'register', 'verify-email', 'home-today'] },
+  { id: 'F2', name: 'Create the first program', path: ['program-list', 'program-guide', 'program-editor', 'planned-exercise', 'program-editor'] },
+  { id: 'F3', name: 'Start and log a workout', path: ['home-today', 'active-workout', 'rest-timer', 'active-workout', 'workout-summary'] },
+  { id: 'F5', name: 'Finish and summary', path: ['active-workout', 'workout-summary', 'home-today'] },
+  { id: 'F6', name: 'Skip a workout', path: ['home-today'] },
+  { id: 'F7', name: 'Edit a finished workout', path: ['history-list', 'workout-detail', 'history-list'] },
+  { id: 'F8', name: 'Library, records and notes', path: ['exercise-library', 'exercise-detail', 'workout-detail'] },
+  { id: 'F10', name: 'Profile and settings', path: ['settings'] },
+  { id: 'R3', name: 'Web history (R3)', path: ['web-history-r3'] }
+];
+let stack = [], current = null, activeFlow = null;
+const $ = id => document.getElementById(id);
+
+function render(id) {
+  const s = SCREENS[id]; current = id;
+  const dev = $('device');
+  dev.classList.toggle('web', s.w > 600);
+  dev.style.width = (s.w > 600 ? Math.min(900, window.innerWidth - 40) : 380) + 'px';
+  $('screen').src = s.file; $('screen').alt = s.title + ' wireframe';
+  const box = $('hotspots'); box.innerHTML = '';
+  const list = $('info-hotspots'); list.innerHTML = '';
+  (HOTSPOTS[id] || []).forEach(h => {
+    const b = document.createElement('button');
+    b.className = 'hs'; b.type = 'button';
+    b.style.left = (h.x / s.w * 100) + '%'; b.style.top = (h.y / s.h * 100) + '%';
+    b.style.width = (h.w / s.w * 100) + '%'; b.style.height = (h.h / s.h * 100) + '%';
+    b.setAttribute('aria-label', h.label); b.title = h.label;
+    b.addEventListener('click', e => { e.stopPropagation(); follow(h.to); });
+    box.appendChild(b);
+    const li = document.createElement('li'); li.textContent = h.label; list.appendChild(li);
+  });
+  if (!list.children.length) list.innerHTML = '<li>None. Use the screen list.</li>';
+  $('info-title').textContent = s.title.replace(/^\S+ /, '');
+  $('info-id').textContent = s.id;
+  $('info-links').innerHTML = '<a href="../wireframes.md#' + s.anchor + '">Annotations</a> · <a href="' + s.file + '">SVG</a>';
+  document.querySelectorAll('.scr').forEach(el => el.classList.toggle('current', el.dataset.id === id));
+  updateFlow();
+}
+function go(id, push = true) { if (push && current) stack.push(current); closeDialog(); render(id); }
+function follow(to) { if (to.startsWith('dlg:')) openDialog(to.slice(4)); else go(to); }
+function back() { if (stack.length) { closeDialog(); render(stack.pop()); } }
+function openDialog(key) {
+  const d = DIALOGS[key]; $('dlg-title').textContent = d.title; $('dlg-body').textContent = d.body;
+  const a = $('dlg-actions'); a.innerHTML = '';
+  d.actions.forEach(([label, to], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    if (i === d.actions.length - 1) b.className = 'main';
+    b.addEventListener('click', e => { e.stopPropagation(); closeDialog(); if (to) go(to); });
+    a.appendChild(b);
+  });
+  $('dialog').classList.add('open'); a.firstChild.focus();
+}
+function closeDialog() { $('dialog').classList.remove('open'); }
+function updateFlow() {
+  if (!activeFlow) return;
+  const f = activeFlow;
+  $('info-flow').innerHTML = '<strong>' + f.id + ' ' + f.name + '</strong><ol>' +
+    f.path.map(p => '<li' + (p === current ? ' style="color:#0A6E63;font-weight:600"' : '') + '>' +
+    SCREENS[p].id + ' ' + SCREENS[p].title.replace(/^\S+ /, '') + '</li>').join('') + '</ol>' +
+    '<a href="../user-flows.md">Full flow diagrams</a>';
+}
+function flash() { const d = $('device'); d.classList.add('flash'); setTimeout(() => d.classList.remove('flash'), 600); }
+
+FLOWS.forEach(f => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'flow';
+  b.innerHTML = f.id + ' ' + f.name + '<small>' + (f.path.length === 1 ? '1 step' : f.path.length + ' steps') + ' · starts at ' + SCREENS[f.path[0]].id + '</small>';
+  b.addEventListener('click', () => { activeFlow = f; stack = []; go(f.path[0], false); });
+  $('flows').appendChild(b);
+});
+Object.keys(SCREENS).forEach(id => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'scr'; b.dataset.id = id;
+  b.textContent = SCREENS[id].id + ' ' + SCREENS[id].title.replace(/^\S+ /, '');
+  b.addEventListener('click', () => go(id));
+  $('screens').appendChild(b);
+});
+$('device').addEventListener('click', flash);
+$('back').addEventListener('click', back);
+$('restart').addEventListener('click', () => { stack = []; activeFlow = null; $('info-flow').textContent = 'Pick a flow on the left, or click through freely.'; go('welcome', false); });
+$('toggle').addEventListener('click', e => {
+  const on = $('device').classList.toggle('show'); e.currentTarget.setAttribute('aria-pressed', on);
+  e.currentTarget.textContent = on ? 'Hide hotspots' : 'Show hotspots';
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape') closeDialog();
+  if (e.key === 'Backspace') { e.preventDefault(); back(); }
+  if (e.key === 'h' || e.key === 'H') $('toggle').click();
+});
+window.addEventListener('resize', () => current && SCREENS[current].w > 600 && render(current));
+go('welcome', false);
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 800" width="360" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">Mockup: workout summary with records</title>
+  <desc id="desc">High-fidelity workout summary in the light theme with stats and three personal records.</desc>
+  <style>text { font-family: Inter, Roboto, 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: tabular-nums; }</style>
+  <defs>
+    <filter id="e1" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#151A21" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="360" height="800" fill="#F6F7F9"/>
+  <text x="16" y="17" font-size="12" font-weight="600" fill="#151A21">9:41</text>
+  <rect x="308" y="8" width="14" height="9" rx="1" fill="#525C69" stroke="none"/>
+  <rect x="328" y="7" width="18" height="10" rx="2" fill="none" stroke="#525C69" stroke-width="1"/>
+  <rect x="330" y="9" width="11" height="6" rx="1" fill="#525C69" stroke="none"/>
+  <path d="M18 46L30 58M30 46L18 58" fill="none" stroke="#151A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="180" y="58" font-size="16" font-weight="700" fill="#151A21" text-anchor="middle">Workout complete</text>
+  <circle cx="180" cy="124" r="36" fill="#CDEEE8" stroke="none" stroke-width="1"/>
+  <g transform="translate(162 106) scale(1.5)">
+  <path d="M5 12L10 17L19 7" fill="none" stroke="#00382F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="180" y="192" font-size="24" font-weight="800" fill="#151A21" text-anchor="middle">Push A finished</text>
+  <text x="180" y="215" font-size="13" font-weight="500" fill="#525C69" text-anchor="middle">PPL 6-day · Week 2 · Mon 14 Dec 2026</text>
+  <rect x="16" y="236" width="160" height="72" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <text x="32" y="263" font-size="12" font-weight="600" fill="#525C69">Duration</text>
+  <text x="32" y="292" font-size="22" font-weight="800" fill="#151A21">1 h 05 min</text>
+  <rect x="184" y="236" width="160" height="72" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <text x="200" y="263" font-size="12" font-weight="600" fill="#525C69">Volume</text>
+  <text x="200" y="292" font-size="22" font-weight="800" fill="#151A21">8,420 kg</text>
+  <rect x="16" y="318" width="160" height="72" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <text x="32" y="345" font-size="12" font-weight="600" fill="#525C69">Sets done</text>
+  <text x="32" y="374" font-size="22" font-weight="800" fill="#151A21">18</text>
+  <rect x="184" y="318" width="160" height="72" rx="16" fill="#FFE2A8" stroke="none"/>
+  <text x="200" y="345" font-size="12" font-weight="700" fill="#5C3700">Records</text>
+  <text x="200" y="374" font-size="22" font-weight="800" fill="#5C3700">3</text>
+  <path d="M315 334H325V340A5 5 0 0 1 315 340ZM315 336H312V338A3 3 0 0 0 315 341M325 336H328V338A3 3 0 0 1 325 341M320 345V349M316 350H324" fill="none" stroke="#5C3700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="16" y="428" font-size="17" font-weight="700" fill="#151A21">Personal records</text>
+  <rect x="16" y="440" width="328" height="180" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <circle cx="48" cy="470" r="16" fill="#FFE2A8" stroke="none" stroke-width="1"/>
+  <g transform="translate(38 460) scale(0.85)">
+  <path d="M7 4H17V10A5 5 0 0 1 7 10ZM7 6H4V8A3 3 0 0 0 7 11M17 6H20V8A3 3 0 0 1 17 11M12 15V19M8 20H16" fill="none" stroke="#5C3700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="76" y="466" font-size="14" font-weight="700" fill="#151A21">Bench press</text>
+  <text x="76" y="485" font-size="12" font-weight="500" fill="#525C69">Estimated 1RM</text>
+  <text x="328" y="466" font-size="15" font-weight="800" fill="#151A21" text-anchor="end">104.5 kg</text>
+  <text x="328" y="485" font-size="12" font-weight="500" fill="#525C69" text-anchor="end">from 82.5 kg × 8</text>
+  <line x1="32" y1="500" x2="328" y2="500" stroke="#DCE1E7" stroke-width="1"/>
+  <circle cx="48" cy="530" r="16" fill="#FFE2A8" stroke="none" stroke-width="1"/>
+  <g transform="translate(38 520) scale(0.85)">
+  <path d="M7 4H17V10A5 5 0 0 1 7 10ZM7 6H4V8A3 3 0 0 0 7 11M17 6H20V8A3 3 0 0 1 17 11M12 15V19M8 20H16" fill="none" stroke="#5C3700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="76" y="526" font-size="14" font-weight="700" fill="#151A21">Bench press</text>
+  <text x="76" y="545" font-size="12" font-weight="500" fill="#525C69">8-rep record</text>
+  <text x="328" y="526" font-size="15" font-weight="800" fill="#151A21" text-anchor="end">82.5 kg</text>
+  <text x="328" y="545" font-size="12" font-weight="500" fill="#525C69" text-anchor="end">previous 80 kg</text>
+  <line x1="32" y1="560" x2="328" y2="560" stroke="#DCE1E7" stroke-width="1"/>
+  <circle cx="48" cy="590" r="16" fill="#FFE2A8" stroke="none" stroke-width="1"/>
+  <g transform="translate(38 580) scale(0.85)">
+  <path d="M7 4H17V10A5 5 0 0 1 7 10ZM7 6H4V8A3 3 0 0 0 7 11M17 6H20V8A3 3 0 0 1 17 11M12 15V19M8 20H16" fill="none" stroke="#5C3700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="76" y="586" font-size="14" font-weight="700" fill="#151A21">Lateral raise</text>
+  <text x="76" y="605" font-size="12" font-weight="500" fill="#525C69">Max weight</text>
+  <text x="328" y="586" font-size="15" font-weight="800" fill="#151A21" text-anchor="end">14 kg</text>
+  <text x="328" y="605" font-size="12" font-weight="500" fill="#525C69" text-anchor="end">previous 12 kg</text>
+  <rect x="16" y="632" width="328" height="44" rx="12" fill="#EDF0F3" stroke="none"/>
+  <text x="32" y="659" font-size="13" font-weight="500" fill="#525C69">Next workout</text>
+  <text x="328" y="659" font-size="14" font-weight="700" fill="#151A21" text-anchor="end">Pull A</text>
+  <g transform="translate(16 684) scale(0.75)">
+  <path d="M7 18H17A4 4 0 0 0 17 10A6 6 0 0 0 6 11A3.5 3.5 0 0 0 7 18Z" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="40" y="698" font-size="12" font-weight="500" fill="#525C69">Saved on this phone. Syncs when online.</text>
+  <rect x="16" y="724" width="156" height="48" rx="24" fill="none" stroke="#7B8593" stroke-width="1"/>
+  <text x="94" y="753" font-size="15" font-weight="600" fill="#0A6E63" text-anchor="middle">Add note</text>
+  <rect x="188" y="724" width="156" height="48" rx="24.0" fill="#0A6E63" stroke="none"/>
+  <text x="266.0" y="753.0" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Done</text>
+</svg>

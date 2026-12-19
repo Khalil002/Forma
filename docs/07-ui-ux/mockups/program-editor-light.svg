@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 800" width="360" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">Mockup: program editor, light theme</title>
+  <desc id="desc">High-fidelity program editor with week tabs, duplicate, and an expanded program workout.</desc>
+  <style>text { font-family: Inter, Roboto, 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: tabular-nums; }</style>
+  <defs>
+    <filter id="e1" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#151A21" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="360" height="800" fill="#F6F7F9"/>
+  <text x="16" y="17" font-size="12" font-weight="600" fill="#151A21">9:41</text>
+  <rect x="308" y="8" width="14" height="9" rx="1" fill="#525C69" stroke="none"/>
+  <rect x="328" y="7" width="18" height="10" rx="2" fill="none" stroke="#525C69" stroke-width="1"/>
+  <rect x="330" y="9" width="11" height="6" rx="1" fill="#525C69" stroke="none"/>
+  <path d="M32 52H17M23 46L17 52L23 58" fill="none" stroke="#151A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="52" y="49" font-size="18" font-weight="700" fill="#151A21">PPL 6-day</text>
+  <g transform="translate(52 56) scale(0.6)">
+  <path d="M7 18H17A4 4 0 0 0 17 10A6 6 0 0 0 6 11A3.5 3.5 0 0 0 7 18Z" fill="none" stroke="#1D7A3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 14L11 16L15 12" fill="none" stroke="#1D7A3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="70" y="68" font-size="12" font-weight="500" fill="#525C69">All changes saved</text>
+  <circle cx="292" cy="52" r="9" fill="none" stroke="#151A21" stroke-width="2"/>
+  <text x="292" y="57" font-size="13" font-weight="700" fill="#151A21" text-anchor="middle">?</text>
+  <circle cx="332" cy="46" r="1.8" fill="#151A21" stroke="none" stroke-width="1"/>
+  <circle cx="332" cy="52" r="1.8" fill="#151A21" stroke="none" stroke-width="1"/>
+  <circle cx="332" cy="58" r="1.8" fill="#151A21" stroke="none" stroke-width="1"/>
+  <rect x="16" y="92" width="328" height="52" rx="14" fill="#EDF0F3" stroke="none"/>
+  <text x="32" y="114" font-size="14" font-weight="700" fill="#151A21">Fixed length · 4 weeks</text>
+  <text x="32" y="133" font-size="12" font-weight="500" fill="#525C69">Default rest 2:00 · applies to all exercises</text>
+  <path d="M313 125L314 121L324 111L327 114L317 124Z" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="158" width="70" height="36" rx="18" fill="#FFFFFF" stroke="#7B8593" stroke-width="1"/>
+  <text x="51.0" y="181" font-size="13" font-weight="600" fill="#151A21" text-anchor="middle">Week 1</text>
+  <rect x="92" y="158" width="70" height="36" rx="18" fill="#0A6E63" stroke="none"/>
+  <text x="127.0" y="181" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Week 2</text>
+  <rect x="168" y="158" width="70" height="36" rx="18" fill="#FFFFFF" stroke="#7B8593" stroke-width="1"/>
+  <text x="203.0" y="181" font-size="13" font-weight="600" fill="#151A21" text-anchor="middle">Week 3</text>
+  <rect x="244" y="158" width="70" height="36" rx="18" fill="#FFFFFF" stroke="#7B8593" stroke-width="1"/>
+  <text x="279.0" y="181" font-size="13" font-weight="600" fill="#151A21" text-anchor="middle">Week 4</text>
+  <rect x="320" y="158" width="36" height="36" rx="18" fill="#FFFFFF" stroke="#7B8593" stroke-width="1"/>
+  <path d="M338 169V183M331 176H345" fill="none" stroke="#0A6E63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="16" y="226" font-size="17" font-weight="800" fill="#151A21">Week 2</text>
+  <text x="84" y="226" font-size="13" font-weight="500" fill="#525C69">6 workouts</text>
+  <rect x="200" y="206" width="112" height="36" rx="18" fill="#CDEEE8" stroke="none"/>
+  <g transform="translate(212 214) scale(0.85)">
+  <rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="#00382F" stroke-width="2"/>
+  <path d="M5 15V5H15" fill="none" stroke="#00382F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="238" y="229" font-size="13" font-weight="700" fill="#00382F">Duplicate</text>
+  <circle cx="332" cy="218" r="1.8" fill="#525C69" stroke="none" stroke-width="1"/>
+  <circle cx="332" cy="224" r="1.8" fill="#525C69" stroke="none" stroke-width="1"/>
+  <circle cx="332" cy="230" r="1.8" fill="#525C69" stroke="none" stroke-width="1"/>
+  <rect x="16" y="254" width="328" height="276" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <circle cx="31" cy="275" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="31" cy="280" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="31" cy="285" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="275" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="280" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="285" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="50" y="285" font-size="17" font-weight="800" fill="#151A21">Push A</text>
+  <text x="50" y="304" font-size="12" font-weight="500" fill="#525C69">Workout 1 · 4 exercises · 14 sets</text>
+  <g transform="translate(280 272) scale(0.9)">
+  <rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="#525C69" stroke-width="2"/>
+  <path d="M5 15V5H15" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M316 279L322 285L328 279" fill="none" stroke="#151A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="32" y1="318" x2="328" y2="318" stroke="#DCE1E7" stroke-width="1"/>
+  <circle cx="35" cy="336" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="341" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="346" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="336" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="341" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="346" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="56" y="339" font-size="14" font-weight="600" fill="#151A21">Bench press</text>
+  <text x="56" y="356" font-size="12" font-weight="500" fill="#525C69">4 sets · 6–8 reps · 80 kg</text>
+  <path d="M313 335L319 341L313 347" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="32" y1="364" x2="328" y2="364" stroke="#DCE1E7" stroke-width="1"/>
+  <circle cx="35" cy="382" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="387" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="392" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="382" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="387" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="392" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="56" y="385" font-size="14" font-weight="600" fill="#151A21">Overhead press</text>
+  <text x="56" y="402" font-size="12" font-weight="500" fill="#525C69">3 sets · 8–10 reps</text>
+  <path d="M313 381L319 387L313 393" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="32" y1="410" x2="328" y2="410" stroke="#DCE1E7" stroke-width="1"/>
+  <circle cx="35" cy="428" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="433" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="438" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="428" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="433" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="438" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="56" y="431" font-size="14" font-weight="600" fill="#151A21">Lateral raise</text>
+  <text x="56" y="448" font-size="12" font-weight="500" fill="#525C69">3 sets · 12–15 reps</text>
+  <rect x="250" y="422" width="70" height="22" rx="11" fill="#EDF0F3" stroke="none"/>
+  <g transform="translate(256 425) scale(0.65)">
+  <circle cx="12" cy="13" r="7.5" fill="none" stroke="#151A21" stroke-width="2"/>
+  <path d="M12 13V9M10 3H14" fill="none" stroke="#151A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="276" y="437" font-size="11" font-weight="700" fill="#151A21">1:00</text>
+  <line x1="32" y1="456" x2="328" y2="456" stroke="#DCE1E7" stroke-width="1"/>
+  <circle cx="35" cy="474" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="479" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="35" cy="484" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="474" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="479" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="41" cy="484" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="56" y="477" font-size="14" font-weight="600" fill="#151A21">Triceps pushdown</text>
+  <text x="56" y="494" font-size="12" font-weight="500" fill="#525C69">4 sets · 10–12 reps</text>
+  <path d="M313 473L319 479L313 485" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 505V519M33 512H47" fill="none" stroke="#0A6E63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="58" y="517" font-size="14" font-weight="700" fill="#0A6E63">Add exercise</text>
+  <rect x="16" y="542" width="328" height="58" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <circle cx="31" cy="566" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="31" cy="571" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="31" cy="576" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="566" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="571" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="576" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="50" y="568" font-size="15" font-weight="700" fill="#151A21">Pull A</text>
+  <text x="50" y="587" font-size="12" font-weight="500" fill="#525C69">Workout 2 · 6 exercises · 18 sets</text>
+  <g transform="translate(280 560) scale(0.9)">
+  <rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="#525C69" stroke-width="2"/>
+  <path d="M5 15V5H15" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M319 565L325 571L319 577" fill="none" stroke="#151A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="608" width="328" height="58" rx="16" fill="#FFFFFF" stroke="#DCE1E7" stroke-width="1" filter="url(#e1)"/>
+  <circle cx="31" cy="632" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="31" cy="637" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="31" cy="642" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="632" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="637" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <circle cx="37" cy="642" r="1.5" fill="#616161" stroke="none" stroke-width="1"/>
+  <text x="50" y="634" font-size="15" font-weight="700" fill="#151A21">Legs A</text>
+  <text x="50" y="653" font-size="12" font-weight="500" fill="#525C69">Workout 3 · 5 exercises · 16 sets</text>
+  <g transform="translate(280 626) scale(0.9)">
+  <rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="#525C69" stroke-width="2"/>
+  <path d="M5 15V5H15" fill="none" stroke="#525C69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M319 631L325 637L319 643" fill="none" stroke="#151A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="676" width="328" height="36" rx="18" fill="none" stroke="#7B8593" stroke-dasharray="6 5"/>
+  <g transform="translate(110 684) scale(0.85)">
+  <path d="M12 5V19M5 12H19" fill="none" stroke="#0A6E63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="134" y="699" font-size="13" font-weight="700" fill="#0A6E63">Add program workout</text>
+  <rect x="0" y="724" width="360" height="76" fill="#FFFFFF" stroke="none"/>
+  <line x1="0" y1="724" x2="360" y2="724" stroke="#DCE1E7" stroke-width="1"/>
+  <rect x="16" y="738" width="328" height="48" rx="24.0" fill="#0A6E63" stroke="none"/>
+  <text x="180.0" y="767.0" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Activate program</text>
+</svg>
