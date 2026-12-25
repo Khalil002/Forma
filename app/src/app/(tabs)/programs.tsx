@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus } from '../../ui/icons';
 import { getActiveProgramId, listPrograms, sequence } from '../../repo/programs';
 import { Badge, Button, Card, Empty, Row, Screen, T } from '../../ui/components';
 import { usePrefs, useScreenQuery } from '../../ui/hooks';

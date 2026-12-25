@@ -68,7 +68,7 @@ Totals: **114 items, 431 story points** for R1. Milestone point totals are used 
 |---|---|---|---|---|---|---|---|
 | 15 | FORMA-015 | Device database foundation: Drizzle on expo-sqlite, WAL and `synchronous=FULL`, unit of work, safe migration runner with pre-migration copy | Enabler | EP-00 | SW-01, NFR-01 · ADR-0007 | 3 | M |
 | 16 | FORMA-016 | Localization foundation: `@forma/i18n` (EN, ES), runtime language switch, locale formatters, missing-key and hard-coded-string checks | Enabler | EP-00 | UI-03, UI-04, NFR-08 | 3 | M |
-| 17 | FORMA-017 | Design tokens package and base components (buttons, fields, cards, sheets, dialogs, chips), light and dark themes, Inter and Lucide | Enabler | EP-00 | UI-01, UI-02, UI-06, NFR-15 | 5 | M |
+| 17 | FORMA-017 | Design tokens package and base components (buttons, fields, cards, sheets, dialogs, chips), light and dark themes, Inter and Material Design Icons | Enabler | EP-00 | UI-01, UI-02, UI-06, NFR-15 | 5 | M |
 | 18 | FORMA-301 | Spike: exercise data sources and licence review (data and media), attribution requirements, curated R1 subset | Spike | EP-3 | EXER-03, SW-04 · RK-5 | 3 | M |
 | 19 | FORMA-101 | Registration API: credential rules with breached-password list, Argon2id hashing, unverified account | Story | EP-1 | ACC-01, SEC-01 · UC-01 · BR-ACC-01 | 5 | M |
 | 20 | FORMA-102 | Transactional email: notification module, EN and ES templates, SMTP adapter, durable event publication | Enabler | EP-1 | SW-03 · BR-ACC-05, BR-ACC-07 | 5 | M |

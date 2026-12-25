@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus } from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

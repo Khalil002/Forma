@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router/tabs';
-import { CalendarDays, Dumbbell, History, ListChecks, User } from 'lucide-react-native';
+import { CalendarDays, Dumbbell, History, ListChecks, User } from '../../ui/icons';
 import { useTranslation } from 'react-i18next';
 import { useColors } from '../../ui/theme';
 
@@ -18,11 +18,11 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} /> }} />
-      <Tabs.Screen name="programs" options={{ title: t('tabs.programs'), tabBarIcon: ({ color, size }) => <ListChecks color={color} size={size} /> }} />
-      <Tabs.Screen name="history" options={{ title: t('tabs.history'), tabBarIcon: ({ color, size }) => <History color={color} size={size} /> }} />
-      <Tabs.Screen name="exercises" options={{ title: t('tabs.exercises'), tabBarIcon: ({ color, size }) => <Dumbbell color={color} size={size} /> }} />
-      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: ({ color, size }) => <User color={color} size={size} /> }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarIcon: ({ color, size }) => <CalendarDays color={color as string} size={size} /> }} />
+      <Tabs.Screen name="programs" options={{ title: t('tabs.programs'), tabBarIcon: ({ color, size }) => <ListChecks color={color as string} size={size} /> }} />
+      <Tabs.Screen name="history" options={{ title: t('tabs.history'), tabBarIcon: ({ color, size }) => <History color={color as string} size={size} /> }} />
+      <Tabs.Screen name="exercises" options={{ title: t('tabs.exercises'), tabBarIcon: ({ color, size }) => <Dumbbell color={color as string} size={size} /> }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: ({ color, size }) => <User color={color as string} size={size} /> }} />
     </Tabs>
   );
 }

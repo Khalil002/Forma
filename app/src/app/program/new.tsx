@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from '../../ui/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { createProgram } from '../../repo/programs';

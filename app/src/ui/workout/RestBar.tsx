@@ -1,4 +1,4 @@
-import { Timer } from 'lucide-react-native';
+import { Timer } from '../icons';
 import { View } from 'react-native';
 import { adjustRest, stopRest, useRestTimer } from '../../timer/restTimer';
 import { Button, Row, T } from '../components';

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SkipForward } from 'lucide-react-native';
+import { SkipForward } from '../../ui/icons';
 import { FlatList, View } from 'react-native';
 import { deleteSkippedEntry } from '../../repo/programs';
 import { history } from '../../repo/workouts';

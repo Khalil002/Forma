@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Trophy } from 'lucide-react-native';
+import { Trophy } from '../../ui/icons';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { workoutSummary } from '../../repo/workouts';
