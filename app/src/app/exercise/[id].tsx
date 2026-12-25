@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Pencil } from 'lucide-react-native';
+import { Pencil } from '../../ui/icons';
 import { Image, ScrollView, View } from 'react-native';
 import { useDbQuery } from '../../db/events';
 import { getExercise, getNote, imageUrls, setArchived, setNote } from '../../repo/exercises';

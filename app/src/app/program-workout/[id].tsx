@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { MoreVertical, Plus, X } from 'lucide-react-native';
+import { MoreVertical, Plus, X } from '../../ui/icons';
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useDbQuery } from '../../db/events';

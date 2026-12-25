@@ -1,4 +1,4 @@
-import { Check, Search } from 'lucide-react-native';
+import { Check, Search } from './icons';
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useDbQuery } from '../db/events';

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Check } from 'lucide-react-native';
+import { Check } from '../icons';
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { applySideInput, type PrKind } from '../../domain';

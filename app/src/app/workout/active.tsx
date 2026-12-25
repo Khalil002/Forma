@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus } from '../../ui/icons';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useDbQuery } from '../../db/events';

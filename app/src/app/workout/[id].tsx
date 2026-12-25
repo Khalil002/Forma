@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import { Trash2 } from '../../ui/icons';
 import { useDbQuery } from '../../db/events';
 import { deleteWorkout, getWorkoutTree, updateWorkoutNote, workoutPrs, workoutSummary } from '../../repo/workouts';
 import { Badge, Card, Field, IconButton, Row, Screen, Stat, T } from '../../ui/components';

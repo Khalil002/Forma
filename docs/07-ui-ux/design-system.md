@@ -346,21 +346,21 @@ card, skipped entry (dashed `outline` border, muted text).
 
 ## 7. Iconography and haptics
 
-Icons come from **Lucide** (ISC licence) via `lucide-react-native` on Android and `lucide-react` on the web: 24
-dp, 2 dp stroke, round caps, `onSurface` or `onSurfaceMuted` colour. Icons never appear without a text label or
-an accessibility label.
+Icons come from **Material Design Icons** (Apache 2.0): on Android through `@expo/vector-icons`, which ships
+with Expo and needs no extra native code, and on the web through `@mdi/js`. They render at 24 dp in
+`onSurface` or `onSurfaceMuted` colour. Every icon has a text label or an accessibility label.
 
-| Meaning | Lucide icon |
+| Meaning | Icon |
 |---|---|
-| Today / Programs / History / Exercises / Profile | `house` / `calendar-range` / `history` / `dumbbell` / `user-round` |
-| Done, synced | `check`, `cloud-check` |
-| Pending, offline, failed, sign in | `cloud-upload`, `cloud-off`, `triangle-alert`, `key-round` |
-| Rest timer, pause, skip | `timer`, `pause`, `skip-forward` |
-| Record | `trophy` |
-| Note, edit, duplicate, delete | `sticky-note`, `pencil`, `copy`, `trash-2` |
-| Reorder handle, menu | `grip-vertical`, `ellipsis-vertical` |
-| Replace exercise | `arrow-left-right` |
-| Language, units, theme, alerts, sign out | `languages`, `ruler`, `moon`, `bell`, `log-out` |
+| Today / Programs / History / Exercises / Profile | `calendar-today` / `format-list-checks` / `history` / `dumbbell` / `account` |
+| Done, synced | `check`, `cloud-check-outline` |
+| Pending, offline, failed, sign in | `cloud-upload-outline`, `cloud-off-outline`, `alert-outline`, `key-outline` |
+| Rest timer, pause, skip | `timer-outline`, `pause`, `skip-next` |
+| Record | `trophy-outline` |
+| Note, edit, duplicate, delete | `note-outline`, `pencil`, `content-copy`, `trash-can-outline` |
+| Reorder handle, menu | `drag-vertical`, `dots-vertical` |
+| Replace exercise | `swap-horizontal` |
+| Language, units, theme, alerts, sign out | `translate`, `ruler`, `weather-night`, `bell-outline`, `logout` |
 
 Exercise illustrations come only from licensed sources (EXER-03) and show a neutral placeholder when not cached.
 

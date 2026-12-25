@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { Play, Plus, SkipForward, X } from 'lucide-react-native';
+import { Play, Plus, SkipForward, X } from '../../ui/icons';
 import { View } from 'react-native';
 import { activateProgram, getNextWorkout, skipProgramWorkout } from '../../repo/programs';
 import { dismissNotice, getInProgress, history, listNotices } from '../../repo/workouts';

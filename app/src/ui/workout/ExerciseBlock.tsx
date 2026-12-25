@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { MoreVertical, Plus } from 'lucide-react-native';
+import { MoreVertical, Plus } from '../icons';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { PrKind } from '../../domain';

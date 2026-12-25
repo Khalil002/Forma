@@ -54,7 +54,7 @@ that familiar pattern Forma has its own identity:
 - **Own components:** the set row (Previous / Weight / Reps / Done with a set-type badge), the docked rest timer
   bar, the next-workout card with Start and Skip, the record badge, and the sync chip are designed for Forma's
   rules (unilateral sides, warm-up sets, conflict copies) rather than borrowed from another product.
-- **Own type and icons:** Inter with tabular numerals and the open-licence Lucide icon set, shared by Android
+- **Own type and icons:** Inter with tabular numerals and the open-licence Material Design Icons set, shared by Android
   and web.
 
 No assets, layouts, illustrations or copy from other products are used. All imagery in the app is either drawn

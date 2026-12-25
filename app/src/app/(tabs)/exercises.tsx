@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus } from '../../ui/icons';
 import { useState } from 'react';
 import { Button, Row } from '../../ui/components';
 import { ExerciseBrowser } from '../../ui/ExerciseBrowser';
